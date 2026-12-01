@@ -1,6 +1,22 @@
+<!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nope Menu</title>
+<meta name="description" content="Can't decide what to eat? Say what you don't want and narrow it down until dinner picks itself.">
+<meta name="theme-color" content="#F2B705">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nope Menu">
+<meta property="og:description" content="Don't say what you want. Say what you don't. Cross things off until dinner picks itself.">
+<meta property="og:url" content="https://cemharwood.github.io/nope-menu/">
+<meta property="og:image" content="https://cemharwood.github.io/nope-menu/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Nope Menu">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,9 +49,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .brand{font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
 .brand s{text-decoration-color:var(--nope);text-decoration-thickness:3px}
 .steps{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
-.steps span{padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-.steps span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.steps span.done{color:var(--ink)}
+.steps > *{padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:transparent;font:inherit;letter-spacing:inherit;text-transform:inherit;white-space:nowrap}
+.steps .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps .done{color:var(--ink)}
+.steps button.done{border-color:var(--muted)}
+/* On a phone the steps get their own full-width row, tightened so all four fit on one line */
+@media (max-width:480px){.steps{width:100%;gap:4px;font-size:.64rem;letter-spacing:.02em;flex-wrap:nowrap}.steps > *{padding:4px 7px}}
 
 h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,8vw,3.4rem);line-height:1;letter-spacing:-.035em;margin:0;text-wrap:balance}
 h2{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.05;letter-spacing:-.03em;margin:0;text-wrap:balance}
@@ -72,20 +91,14 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.2rem)
 /* Veto chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 16px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
-.chip .box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:12px;line-height:1}
 .chip.putback{border-color:var(--keep);font-size:.9rem;padding:7px 14px}
 .chip.putback .plus{font-weight:700;color:var(--keep)}
-.chip[aria-pressed="true"]{border-color:var(--nope);color:var(--nope)}
-.chip[aria-pressed="true"] .box{background:var(--nope);border-color:var(--nope);color:#fff}
-.chip[aria-pressed="true"] .box::after{content:"✕"}
 
 /* Mood questions */
 .moodq{display:flex;flex-direction:column;gap:10px;padding-block:14px;border-bottom:2px dashed var(--line)}
 .moodq:last-of-type{border-bottom:0}
 .moodq h3{margin:0;font-family:var(--display);font-weight:800;font-size:1.2rem;letter-spacing:-.02em}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
-.seg.four{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (min-width:600px){.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .opt{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
 .opt b{font-weight:700}
 .opt span{font-size:.82rem;color:var(--muted);line-height:1.3}
@@ -127,6 +140,8 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.2rem)
 .pill.crossed .inc{opacity:.6}
 .pill.vetoed{opacity:.5;border-style:dashed}
 .pill.vetoed b{text-decoration:line-through}
+.price{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+.price i{font-style:normal;opacity:.35}
 .pill small{font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.04em;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 4px}
 
 .hint{font-size:.85rem;color:var(--muted);margin:0}
@@ -140,7 +155,7 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.2rem)
 @media (max-width:440px){.vs{grid-template-columns:1fr}}
 .pick{border:2px solid var(--line);background:var(--surface);border-radius:18px;padding:22px 16px;text-align:left;display:flex;flex-direction:column;gap:6px;
   min-height:160px;transition:transform .15s, border-color .15s}
-.pick:hover{border-color:var(--keep)}
+@media (hover:hover){.pick:hover{border-color:var(--keep)}}
 .pick:active{transform:scale(.97)}
 .pick .name{font-family:var(--display);font-weight:800;font-size:1.7rem;line-height:1.05;letter-spacing:-.03em}
 .pick .blurb{color:var(--muted);font-size:.9rem}
@@ -183,33 +198,33 @@ footer{font-size:.78rem;color:var(--muted);text-align:center}
 </div>
 
 <script>
-// One line per cuisine: id | name | what it covers | price 1-3 | dealbreaker tags | mood tags | three dishes | map search
+// One line per cuisine: id | name | what it covers | price 1-3 |dealbreaker tags| mood tags | three dishes | map search
 // Similar cuisines are merged into one (e.g. Mexican & Tex-Mex); "what it covers" says what's inside.
-// Dealbreaker tags: heavy spicy fried cheese meat
-// Mood tags: comfort fresh treat familiar different social quick
+// Dealbreaker tags: heavy spicy fried
+// Mood tags: comfort fresh quick (treat familiar different social are kept for future questions)
 const GROUPS = {
 "Asian": `
 chinese|Chinese|Takeaway, dim sum, Sichuan, hot pot|1|fried|comfort familiar social quick|Salt & pepper chicken;Dim sum basket;Crispy duck pancakes|chinese restaurant
 japanese|Japanese|Sushi, ramen, katsu, udon|2||fresh comfort treat different|Salmon sushi;Tonkotsu ramen;Chicken katsu curry|japanese restaurant
-korean|Korean|BBQ, fried chicken, bibimbap|2|spicy meat|social treat different comfort|Korean fried chicken;Bulgogi;Bibimbap|korean restaurant
+korean|Korean|BBQ, fried chicken, bibimbap|2|spicy fried|social treat different comfort|Korean fried chicken;Bulgogi;Bibimbap|korean restaurant
 thai|Thai|Curries, pad thai, satay|2|spicy|fresh familiar social|Pad thai;Green curry;Chicken satay|thai restaurant
 viet|Vietnamese|Pho, banh mi, summer rolls|1||fresh different quick|Beef pho;Banh mi;Summer rolls|vietnamese restaurant
 indian|Indian & South Asian|Curry, biryani, dosa, Nepalese, Sri Lankan|2|spicy heavy|comfort familiar social|Butter chicken;Chicken biryani;Masala dosa|indian restaurant
 malay|Malaysian & Indonesian|Laksa, rendang, nasi goreng, Filipino|2|spicy|different comfort|Laksa;Beef rendang;Nasi goreng|malaysian restaurant`,
 "European": `
-italian|Italian|Pizza, pasta, risotto|2|heavy cheese|comfort familiar treat social quick|Margherita pizza;Cacio e pepe;Tiramisu|italian restaurant
+italian|Italian|Pizza, pasta, risotto|2|heavy|comfort familiar treat social quick|Margherita pizza;Cacio e pepe;Tiramisu|italian restaurant
 british|British|Fish & chips, pub grub, Sunday roast, pies|2|heavy fried|comfort familiar quick|Fish & chips;Steak & ale pie;Sunday roast|british pub food
 greek|Greek|Souvlaki, gyros, halloumi, mezze|2||fresh social familiar|Chicken souvlaki;Halloumi fries;Greek salad|greek restaurant
-spanish|Spanish & Portuguese|Tapas, paella, peri-peri chicken|2|meat|social treat familiar|Patatas bravas;Seafood paella;Peri-peri chicken|tapas restaurant
-french|French|Bistro classics, crêpes|3|heavy cheese|treat|Steak frites;French onion soup;Crêpes|french restaurant
-centraleu|German & Eastern European|Schnitzel, sausages, pierogi, fondue|2|heavy meat|comfort different|Schnitzel;Pierogi;Cheese fondue|german restaurant`,
+spanish|Spanish & Portuguese|Tapas, paella, peri-peri chicken|2||social treat familiar|Patatas bravas;Seafood paella;Peri-peri chicken|tapas restaurant
+french|French|Bistro classics, crêpes|3|heavy|treat|Steak frites;French onion soup;Crêpes|french restaurant
+centraleu|German & Eastern European|Schnitzel, sausages, pierogi, fondue|2|heavy|comfort different|Schnitzel;Pierogi;Cheese fondue|german restaurant`,
 "The Americas": `
-american|American|Burgers, fried chicken, BBQ, wings, diners, Cajun|1|heavy fried meat|comfort familiar quick|Smash burger;Fried chicken;Pulled pork|american restaurant
-mexican|Mexican & Tex-Mex|Tacos, burritos, fajitas, nachos|1|cheese|comfort social familiar quick|Al pastor tacos;Chicken burrito;Sizzling fajitas|mexican restaurant
-carib|Caribbean|Jerk chicken, curry goat, plantain|2|spicy meat|comfort different|Jerk chicken;Rice & peas;Fried plantain|caribbean restaurant
-latin|South American|Brazilian grill, Peruvian ceviche|3|meat|treat different social|Picanha steak;Sea bass ceviche;Pão de queijo|south american restaurant`,
+american|American|Burgers, fried chicken, BBQ, wings, diners, Cajun|1|heavy fried|comfort familiar quick|Smash burger;Fried chicken;Pulled pork|american restaurant
+mexican|Mexican & Tex-Mex|Tacos, burritos, fajitas, nachos|1||comfort social familiar quick|Al pastor tacos;Chicken burrito;Sizzling fajitas|mexican restaurant
+carib|Caribbean|Jerk chicken, curry goat, plantain|2|spicy|comfort different|Jerk chicken;Rice & peas;Fried plantain|caribbean restaurant
+latin|South American|Brazilian grill, Peruvian ceviche|3||treat different social|Picanha steak;Sea bass ceviche;Pão de queijo|south american restaurant`,
 "Middle Eastern & African": `
-turkish|Turkish|Kebabs, charcoal grills, pide|1|meat|familiar social quick comfort|Adana kebab;Doner wrap;Lahmacun|turkish restaurant
+turkish|Turkish|Kebabs, charcoal grills, pide|1|heavy|familiar social quick comfort|Adana kebab;Doner wrap;Lahmacun|turkish restaurant
 mideast|Middle Eastern|Lebanese mezze, falafel, shawarma, Persian|2||fresh social treat|Hummus & flatbread;Chicken shawarma;Falafel|middle eastern restaurant
 african|African|Moroccan tagine, Ethiopian, West African|2|spicy|different comfort social|Lamb tagine;Doro wat on injera;Jollof rice|african restaurant`,
 };
@@ -229,7 +244,7 @@ const VETOES = [
   {id:"fried", label:"No fried or greasy food", short:"greasy",
    desc:"Deep-fried and oily food: battered fish and chips, fried chicken, takeaway classics."},
 ];
-const vetoHits = (vid, c) => vid === "pricey" ? c.price === 3 : c.tags.includes(vid);
+const vetoHits = (vid, c) => c.tags.includes(vid);
 // "Thai, Indian, Sichuan and 9 more"
 function listSome(items, k = 3){
   const names = items.slice(0, k).map(c => c.name);
@@ -242,8 +257,9 @@ const isHeavy = c => c.tags.includes("heavy");
 // Each option says in plain words what it means, plus a few example restaurants it favours (eg)
 const MOODS = [
   {id:"hunger", q:"How hungry is she?", opts:[
-    {id:"peckish",  label:"Light bite",   sub:"Smaller, lighter food",       eg:"Vietnamese, Greek, Middle Eastern", tag:"light bite", score:c => isHeavy(c) ? -2 : 1},
-    {id:"normal",   label:"Proper meal",  sub:"A normal-sized dinner",       eg:"Anything goes",          tag:"proper meal", score:() => 0},
+    {id:"peckish",  label:"Light bite",   sub:"Smaller, lighter food",       eg:"Vietnamese, Greek, Middle Eastern", tag:"light bite", score:c => isHeavy(c) ? -2 : has(c,"fresh") ? 2 : 0},
+    // neutral: fits everything, so on its own it doesn't reorder anything or mark good matches
+    {id:"normal",   label:"Proper meal",  sub:"A normal-sized dinner",       eg:"Anything goes",          tag:"proper meal", score:() => 0, neutral:true},
     {id:"starving", label:"Starving",     sub:"Big portions, fast",          eg:"American, British, Turkish",    tag:"starving", score:c => (isHeavy(c) ? 2 : 0) + (has(c,"quick") ? 1 : 0)},
   ]},
   {id:"vibe", q:"What kind of food does she fancy?", opts:[
@@ -253,13 +269,14 @@ const MOODS = [
   // "Somewhere familiar, or something new?" was here; taken off for now. The familiar/different
   // tags are still on each cuisine, so it can come back by restoring this question.
 ];
-const optFor = (qid, oid) => MOODS.find(m => m.id === qid).opts.find(o => o.id === oid);
+const optFor = (qid, oid) => MOODS.find(m => m.id === qid)?.opts.find(o => o.id === oid);
 // S.mood holds an array of picked option ids per question; single-choice questions hold at most one.
 // Picks from different questions (and several feelings) all add up, so a cuisine that fits more of her answers ranks higher.
-const pickedOpts = () => Object.entries(S.mood).flatMap(([q, ids]) => ids.map(o => optFor(q, o)));
+const pickedOpts = () => Object.entries(S.mood).flatMap(([q, ids]) => ids.map(o => optFor(q, o))).filter(Boolean);
 const moodScore = c => pickedOpts().reduce((s, o) => s + o.score(c), 0);
 const moodReasons = c => pickedOpts().filter(o => o.score(c) > 0).map(o => o.tag);
-const moodSet = () => pickedOpts().length > 0;
+const moodSet = () => pickedOpts().some(o => !o.neutral);
+const anyMoodPicked = () => pickedOpts().length > 0;
 // "Good match" = at least one clear hit, and within 2 points of the best-scoring cuisine
 const isGood = c => {
   if (!moodSet()) return false;
@@ -311,15 +328,18 @@ function vetoReason(c){
   return null;
 }
 const remaining = () => CUISINES.filter(c => !vetoReason(c) && !S.crossed.has(c.id));
-const priceDots = p => "£".repeat(p) + `<i>${"£".repeat(3-p)}</i>`;
+const priceDots = p => "£".repeat(p) + `<i>${"£".repeat(3-p)}</i>`;   // ££ shown solid, the rest faded
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 
 function renderSteps(){
   const order = ["mood","vetoes","cross","showdown"];
   const labels = {mood:"Mood", vetoes:"Dealbreakers", cross:"Cross out", showdown:"This or that"};
   const cur = S.step === "winner" || S.step === "empty" ? 4 : order.indexOf(S.step);
+  // Finished steps (except this or that) are buttons, so she can jump back to them
   document.getElementById("steps").innerHTML = S.step === "intro" ? "" :
-    order.map((k,i) => `<span class="${i===cur?"on":i<cur?"done":""}">${labels[k]}</span>`).join("");
+    order.map((k,i) => i < cur && k !== "showdown"
+      ? `<button class="done" data-step="${k}">${labels[k]}</button>`
+      : `<span class="${i===cur?"on":i<cur?"done":""}" ${i===cur?'aria-current="step"':""}>${labels[k]}</span>`).join("");
 }
 
 function tally(){
@@ -345,17 +365,17 @@ const views = {
   mood(){
     const q = m => `<div class="moodq" role="group" aria-labelledby="mq-${m.id}">
         <h3 id="mq-${m.id}">${m.q}</h3>${m.multi ? `<p class="hint">Pick as many as fit.</p>` : ""}
-        <div class="seg ${m.opts.length === 4 ? "four" : ""}">${m.opts.map(o => `<button class="opt" id="mood-${m.id}-${o.id}" data-mood="${m.id}" data-opt="${o.id}" aria-pressed="${(S.mood[m.id]||[]).includes(o.id)}"><b>${o.label}</b><span>${o.sub}</span><em>${o.eg === "Anything goes" ? o.eg : "e.g. " + o.eg}</em></button>`).join("")}</div>
+        <div class="seg">${m.opts.map(o => `<button class="opt" id="mood-${m.id}-${o.id}" data-mood="${m.id}" data-opt="${o.id}" aria-pressed="${(S.mood[m.id]||[]).includes(o.id)}"><b>${o.label}</b><span>${o.sub}</span><em>${o.eg === "Anything goes" ? o.eg : "e.g. " + o.eg}</em></button>`).join("")}</div>
       </div>`;
     const answered = moodSet();
     // Stable order here (no shuffle) so the preview doesn't jump around between taps
     const top = answered ? CUISINES.slice().sort((a,b) => moodScore(b) - moodScore(a)).slice(0, 5) : [];
     return `<section class="stack">
       <h2>What's she in the mood for?</h2>
-      <p class="lede">These don't remove anything. They move the restaurants that fit her answers to the top of the list and mark them with a green dot. Skip any question she doesn't care about.</p>
+      <p class="lede">These don't remove anything. They move the cuisines that fit her answers to the top of the list and mark them with a green dot. Skip any question she doesn't care about.</p>
       <div>${MOODS.map(q).join("")}</div>
-      <p class="warn" aria-live="polite">${answered ? `<b>Top matches so far:</b> ${top.map(c => c.name).join(", ")}` : "Pick an answer to see her top matches here."}</p>
-      <div class="row"><button class="btn ghost" data-go="intro">Back</button><button class="btn ghost" data-go="cross">Skip to cross out</button><button class="btn" data-go="vetoes">${answered ? "Next: dealbreakers" : "Skip to dealbreakers"}</button></div>
+      <p class="warn" aria-live="polite">${answered ? `<b>Top matches so far:</b> ${top.filter(isGood).map(c => c.name).join(", ") || "no clear favourites yet"}` : anyMoodPicked() ? "A proper meal fits everything, so nothing moves up yet." : "Pick an answer to see her top matches here."}</p>
+      <div class="row"><button class="btn ghost" data-go="intro">Back</button><button class="btn ghost" data-go="cross">Skip to cross out</button><button class="btn" data-go="vetoes">${anyMoodPicked() ? "Next: dealbreakers" : "Skip to dealbreakers"}</button></div>
     </section>`;
   },
   vetoes(){
@@ -375,7 +395,7 @@ const views = {
     // Inside an opened section: one small tag per option, name only
     const pill = c => {
       const r = vetoReason(c), x = S.crossed.has(c.id), g = isGood(c), h = lastPicked(c.id);
-      return `<button class="pill ${r?"vetoed":""} ${x&&!r?"crossed":""} ${g&&!r&&!x?"good":""}" id="card-${c.id}" data-cross="${c.id}" aria-pressed="${x||!!r}" ><b>${c.name}${h && !r && !x ? `<small>${ago(h.ts)}</small>` : ""}</b><span class="inc">${r ? `Ruled out: ${r} · tap to bring back` : c.blurb}</span></button>`;
+      return `<button class="pill ${r?"vetoed":""} ${x&&!r?"crossed":""} ${g&&!r&&!x?"good":""}" id="card-${c.id}" data-cross="${c.id}" aria-pressed="${x||!!r}" ><b>${c.name}${h && !r && !x ? `<small>${ago(h.ts)}</small>` : ""}</b><span class="inc">${r ? `Ruled out: ${r} · tap to bring back` : c.blurb}</span>${r ? "" : `<span class="price" aria-label="Price ${c.price} of 3">${priceDots(c.price)}</span>`}</button>`;
     };
     const sections = Object.keys(GROUPS).map((g, i) => {
       const items = CUISINES.filter(c => c.group === g);
@@ -409,9 +429,9 @@ const views = {
       <p class="hint">Tap a cuisine to cross it out, or nope a whole region at once. Each one lists what it covers.${moodSet() ? " Green dots are good matches for her mood." : ""}</p>
       ${tally()}
       <div class="secs">${sections}</div>
-      ${n > 1 ? `<p class="warn">This or that goes through every cuisine left: ${n} options, ${n-1} quick picks.${n > 20 ? " Cross out a few more sections to make it shorter." : ""}</p>` : ""}
+      ${n > 1 ? `<p class="warn">This or that goes through every cuisine left: ${n} options, ${n-1} quick picks.${n > 10 ? " Cross out a few more to make it quicker." : ""}</p>` : ""}
       <div class="row"><button class="btn ghost" data-go="vetoes">Back</button>
-        ${S.crossed.size ? `<button class="btn ghost" id="unall">Bring everything back</button>` : ""}
+        ${n < CUISINES.length ? `<button class="btn ghost" id="unall">Bring everything back</button>` : ""}
         <button class="btn ghost" id="random" ${n?"":"disabled"}>Just pick one for us</button></div>
       <div class="sticky"><button class="btn" id="to-showdown" ${n?"":"disabled"}>${cta}</button></div>
     </section>`;
@@ -421,7 +441,7 @@ const views = {
     const done = S.total - S.contenders.length;
     const pct = S.total > 1 ? (done/(S.total-1))*100 : 100;
     const card = (c,side) => `<button class="pick" id="pick-${side}" data-pick="${side}">
-        <span class="name">${c.name}</span><span class="blurb">${c.blurb}</span>
+        <span class="name">${c.name}</span><span class="blurb">${c.blurb}</span><span class="price" aria-label="Price ${c.price} of 3">${priceDots(c.price)}</span>
         <span class="dishes">${c.dishes.slice(0,2).join(" · ")}</span></button>`;
     return `<section class="stack">
       <span class="eyebrow">${S.contenders.length} left · round ${done+1} of ${S.total-1}</span>
@@ -432,7 +452,7 @@ const views = {
         <button class="btn ghost" id="neither">Neither, bin both</button>
         <button class="btn ghost" id="either">Either's fine</button>
       </div>
-      ${S.undo.length ? `<button class="btn ghost" id="undo" style="align-self:flex-start">Undo last pick</button>` : ""}
+      <div class="row">${S.undo.length ? `<button class="btn ghost" id="undo">Undo last pick</button>` : ""}<button class="btn ghost" data-go="cross">Back to the list</button></div>
       ${S.out.length ? `<div class="stack" style="gap:8px">
         <span class="eyebrow">Knocked out · tap to put back in</span>
         <div class="chips">${S.out.map(id => `<button class="chip putback" id="putback-${id}" data-putback="${id}"><span class="plus">+</span>${byId(id).name}</button>`).join("")}</div>
@@ -443,21 +463,24 @@ const views = {
     const c = S.winner;
     const maps = "https://www.google.com/maps/search/" + encodeURIComponent(c.q + " near me");
     const left = remaining().filter(x => x.id !== c.id).length;
+    // Runner-up = the last one knocked out in this or that (still not crossed out by her)
+    const nextId = [...S.out].reverse().find(id => !S.crossed.has(id));
     const t = new Date();
     const time = t.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
     return `<section class="stack pop">
       <div class="ticket">
         <div class="top"><span>Order up</span><span>${time}</span></div>
-        <span class="eyebrow">Tonight you're having</span>
+        <span class="eyebrow">${S.runnerUp ? "Fine. Next best is" : "Tonight you're having"}</span>
         <p class="win">${c.name}</p>
+        <span class="price" aria-label="Price ${c.price} of 3">${priceDots(c.price)}</span>
         ${(() => { const r = moodReasons(c); return r.length ? `<div class="why" aria-label="Why it fits">${r.map(t => `<span>${t}</span>`).join("")}</div>` : ""; })()}
         <ul>${c.dishes.map((d,i) => `<li><span>${d}</span><span>${i===0?"start here":"also good"}</span></li>`).join("")}</ul>
         <a class="btn" href="${maps}" target="_blank" rel="noopener">Find ${c.name.toLowerCase()} nearby</a>
       </div>
-      <p class="survivors">${left ? `Changed her mind? ${left} other option${left>1?"s are":" is"} still on the menu.` : "That was the last one standing."}</p>
+      <p class="survivors">${nextId ? `Changed her mind? Next up is ${byId(nextId).name}.` : left ? `Changed her mind? ${left} other option${left>1?"s are":" is"} still on the menu.` : "That was the last one standing."}</p>
       <div class="row">
-        ${left ? `<button class="btn nope" id="renege">Actually, nope</button>` : ""}
-        <button class="btn ghost" data-go="cross">Put some back</button>
+        ${nextId || left ? `<button class="btn nope" id="renege">Actually, nope</button>` : ""}
+        <button class="btn ghost" data-go="cross">Back to the list</button>
         <button class="btn ghost" id="restart">Start over</button>
       </div>
     </section>`;
@@ -471,8 +494,41 @@ const views = {
   }
 };
 
-function go(step){ S.step = step; render(); window.scrollTo({top:0, behavior:"smooth"}); }
-function render(){ renderSteps(); $view.innerHTML = views[S.step](); }
+// Each step gets a browser history entry, so the phone's back gesture steps back through the app instead of leaving it
+function go(step, push = true){
+  if (push && step !== S.step) try { history.pushState({step}, ""); } catch {}
+  S.step = step; render(); window.scrollTo({top:0, behavior:"smooth"});
+}
+function render(){ renderSteps(); $view.innerHTML = views[S.step](); save(); }
+window.addEventListener("popstate", e => {
+  let step = e.state?.step || "intro";
+  if (step === "showdown" && S.contenders.length < 2) step = "cross";   // that showdown already finished
+  if (step === "winner" && !S.winner) step = "cross";
+  busy = false;
+  go(step, false);
+});
+
+// Progress is kept for this tab only, so a refresh or switching apps mid-pick doesn't lose her place
+const SAVE_KEY = "nope-menu-progress";
+function save(){
+  try { sessionStorage.setItem(SAVE_KEY, JSON.stringify({
+    step:S.step, mood:S.mood, closed:[...S.closed], vetoes:[...S.vetoes], restored:[...S.restored], crossed:[...S.crossed],
+    contenders:S.contenders.map(c => c.id), total:S.total, out:S.out, winner:S.winner?.id || null, runnerUp:!!S.runnerUp,
+  })); } catch {}
+}
+function restore(){
+  try {
+    const d = JSON.parse(sessionStorage.getItem(SAVE_KEY) || "null");
+    if (!d || !views[d.step]) return;
+    const ids = a => (Array.isArray(a) ? a : []).filter(byId);
+    Object.assign(S, { mood: d.mood && typeof d.mood === "object" ? d.mood : {},
+      closed:new Set(d.closed || []), vetoes:new Set(d.vetoes || []), restored:new Set(ids(d.restored)), crossed:new Set(ids(d.crossed)),
+      contenders:ids(d.contenders).map(byId), total:+d.total || 0, out:ids(d.out), winner:byId(d.winner) || null, runnerUp:!!d.runnerUp, step:d.step });
+    pickedOpts();   // throws on a malformed saved mood, which falls through to a fresh start
+    if (S.step === "showdown" && S.contenders.length < 2) S.step = "cross";
+    if (S.step === "winner" && !S.winner) S.step = "cross";
+  } catch { Object.assign(S, {step:"intro", mood:{}}); }
+}
 
 // Every option she hasn't crossed out goes into the showdown. Weaker mood matches come
 // first and the best ones last, so the early rounds clear the field and the strongest meet near the end.
@@ -480,15 +536,22 @@ function startShowdown(){
   const pool = byMood(remaining()).reverse();
   if (pool.length === 0) return go("empty");
   if (pool.length === 1) return win(pool[0]);
-  S.contenders = pool; S.total = pool.length; S.out = []; S.undo = []; go("showdown");
+  S.contenders = pool; S.total = pool.length; S.out = []; S.undo = []; S.runnerUp = false; go("showdown");
 }
 function win(c){ S.winner = c; addToHistory(c.id); go("winner"); }
-function snapshot(){ S.undo.push({contenders:[...S.contenders], total:S.total, out:[...S.out], crossed:new Set(S.crossed)}); }
+function snapshot(){ S.undo.push({contenders:[...S.contenders], total:S.total, out:[...S.out]}); }
+let busy = false;
 function nextRound(){
+  busy = false;
   if (S.contenders.length === 0) return go("empty");
   if (S.contenders.length === 1) return win(S.contenders[0]);
   render();
 }
+
+document.getElementById("steps").addEventListener("click", e => {
+  const b = e.target.closest("button[data-step]");
+  if (b) go(b.dataset.step);
+});
 
 $view.addEventListener("click", e => {
   const t = e.target.closest("button");
@@ -520,7 +583,14 @@ $view.addEventListener("click", e => {
     document.getElementById(t.id)?.focus({preventScroll:true});
     return;
   }
-  if (t.dataset.veto){ const v=t.dataset.veto; S.vetoes.has(v)?S.vetoes.delete(v):S.vetoes.add(v); S.restored.clear(); return render(); }
+  if (t.dataset.veto){
+    const v = t.dataset.veto;
+    if (S.vetoes.has(v)) S.vetoes.delete(v);
+    else { S.vetoes.add(v); CUISINES.filter(c => vetoHits(v, c)).forEach(c => S.restored.delete(c.id)); }   // turning it on rules its cuisines out again
+    const y = window.scrollY; render(); window.scrollTo(0,y);
+    document.getElementById(t.id)?.focus({preventScroll:true});
+    return;
+  }
   if (t.dataset.cross){
     const id = t.dataset.cross;
     if (vetoReason(byId(id))) { S.restored.add(id); S.crossed.delete(id); }   // bring back past a dealbreaker
@@ -530,16 +600,16 @@ $view.addEventListener("click", e => {
     return;
   }
   if (t.id === "to-showdown") return startShowdown();
-  if (t.id === "unall"){ S.crossed.clear(); const y = window.scrollY; render(); window.scrollTo(0,y); return; }
+  if (t.id === "unall"){ S.crossed.clear(); CUISINES.forEach(c => S.restored.add(c.id)); const y = window.scrollY; render(); window.scrollTo(0,y); return; }
   if (t.id === "undo"){
     const prev = S.undo.pop(); if (!prev) return;
-    S.contenders = prev.contenders; S.total = prev.total; S.out = prev.out; S.crossed = prev.crossed;
+    S.contenders = prev.contenders; S.total = prev.total; S.out = prev.out;
     return render();
   }
   if (t.dataset.putback){
     const id = t.dataset.putback;
     snapshot();
-    S.crossed.delete(id); S.out = S.out.filter(x => x !== id);
+    S.out = S.out.filter(x => x !== id);
     S.contenders.push(byId(id)); S.total++;
     return render();
   }
@@ -547,9 +617,13 @@ $view.addEventListener("click", e => {
     const r = byMood(remaining()); if (!r.length) return;
     // Pick at random among the joint-best mood matches
     const top = r.filter(c => moodScore(c) === moodScore(r[0]));
+    S.out = []; S.runnerUp = false;
     return win(top[Math.floor(Math.random()*top.length)]);
   }
+  // Ignore taps while the last pick is still animating out, so a quick double tap can't skip a round
+  if ((t.dataset.pick || t.id === "neither" || t.id === "either") && busy) return;
   if (t.dataset.pick){
+    busy = true;
     const keepA = t.dataset.pick === "a";
     const loserEl = document.getElementById(keepA ? "pick-b" : "pick-a");
     loserEl.style.setProperty("--dx", keepA ? "40px" : "-40px");
@@ -559,7 +633,7 @@ $view.addEventListener("click", e => {
     const [a,b,...rest] = S.contenders;
     // winner goes to the back of the queue and faces the next challenger later
     const kept = keepA ? a : b, lost = keepA ? b : a;
-    S.crossed.add(lost.id); S.out.push(lost.id);
+    S.out.push(lost.id);
     S.contenders = [...rest, kept];
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTimeout(nextRound, reduce ? 0 : 260);
@@ -568,7 +642,7 @@ $view.addEventListener("click", e => {
   if (t.id === "neither"){
     snapshot();
     const [a,b,...rest] = S.contenders;
-    S.crossed.add(a.id); S.crossed.add(b.id); S.out.push(a.id, b.id);
+    S.out.push(a.id, b.id);
     S.contenders = rest; S.total = Math.max(S.total - 1, S.contenders.length);
     return nextRound();
   }
@@ -577,13 +651,22 @@ $view.addEventListener("click", e => {
     const [a,b,...rest] = S.contenders;
     const kept = Math.random() < .5 ? a : b;
     const lost = kept === a ? b : a;
-    S.crossed.add(lost.id); S.out.push(lost.id);
+    S.out.push(lost.id);
     S.contenders = [...rest, kept];
     return nextRound();
   }
-  if (t.id === "renege"){ dropLastFromHistory(S.winner.id); S.crossed.add(S.winner.id); S.winner = null; return startShowdown(); }
-  if (t.id === "restart"){ S.mood = {}; S.closed.clear(); S.vetoes.clear(); S.restored.clear(); S.crossed.clear(); S.out=[]; S.undo=[]; S.contenders=[]; S.winner=null; return go("intro"); }
+  if (t.id === "renege"){
+    dropLastFromHistory(S.winner.id); S.crossed.add(S.winner.id);
+    // After this or that, offer the last one knocked out (the runner-up). After a random pick, run this or that on the rest.
+    let next; while ((next = S.out.pop()) && S.crossed.has(next));
+    S.winner = null;
+    if (next){ S.runnerUp = true; return win(byId(next)); }
+    return startShowdown();
+  }
+  if (t.id === "restart"){ S.mood = {}; S.closed.clear(); S.vetoes.clear(); S.restored.clear(); S.crossed.clear(); S.out=[]; S.undo=[]; S.contenders=[]; S.winner=null; S.runnerUp=false; return go("intro"); }
 });
 
+restore();
+try { history.replaceState({step:S.step}, ""); } catch {}
 render();
 </script>

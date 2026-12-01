@@ -9,11 +9,13 @@ A web app for the "I don't mind, you pick" dinner moment. Instead of asking what
 3. **Cross out**: 20 cuisines in four regions. Tap one to cross it out, or nope a whole region. Anything can be brought back.
 4. **This or that**: every cuisine left, two at a time, until one wins. Undo a pick or put a knocked-out cuisine back at any point.
 
-The result shows a few dishes to try and a link to find that cuisine nearby on Google Maps.
+The result shows a few dishes to try and a link to find that cuisine nearby on Google Maps. "Actually, nope" offers the runner-up.
+
+The phone's back gesture steps back through the app, and progress survives a refresh. Each cuisine shows a rough price (£ to £££).
 
 ## Running it
 
-It's a single file with no build step. Open `index.html` in a browser, or host it anywhere that serves static files (GitHub Pages works).
+It's a single page with no build step (plus icons, `manifest.json` and `og.png` for the link preview). Open `index.html` in a browser, or host it anywhere that serves static files (GitHub Pages works).
 
 ## Editing the cuisines
 
@@ -24,4 +26,4 @@ id|Name|what it covers|price 1-3|dealbreaker tags|mood tags|three dishes|map sea
 ```
 
 - Dealbreaker tags: `heavy spicy fried`
-- Mood tags: `comfort fresh quick` (and `familiar different`, unused for now)
+- Mood tags: `comfort fresh quick` (and `treat familiar different social`, unused for now)

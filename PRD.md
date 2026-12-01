@@ -78,13 +78,15 @@ A cuisine ruled out by a dealbreaker can still be brought back by tapping it on 
 - Two cuisines are shown at a time. The one she picks stays in; the other is knocked out.
 - It goes through **every** remaining cuisine, which takes n − 1 picks. The weakest mood matches come up first, so the strongest meet near the end.
 - "Neither" knocks out both, and "Either's fine" picks one at random.
-- "Undo last pick" steps back one round, and any knocked-out cuisine can be put back.
+- "Undo last pick" steps back one round, and any knocked-out cuisine can be put back. "Back to the list" leaves this or that.
+- Taps are ignored while a pick is animating, so a double tap can't skip a round.
 
 ### 5.5 Winner
 
 - The winning cuisine, with three dishes to try.
 - A "Find [cuisine] nearby" link opens a Google Maps search.
-- "Actually, nope" knocks it out and carries on. "Put some back" returns to cross out. "Start over" resets everything.
+- "Actually, nope" rules it out and offers the runner-up (the last one knocked out). After a random pick, it runs this or that on the rest instead.
+- "Back to the list" returns to cross out, where only what *she* crossed out is crossed. "Start over" resets everything.
 - The pick is saved to local history, so next time the cross-out screen can show "picked 3 days ago".
 
 ### 5.6 Edge cases
@@ -114,9 +116,12 @@ The data lives in one plain-text block in `index.html` (see the README), so edit
 
 ## 7. Non-functional requirements
 
-- **Platform:** a single static HTML file with no build step, no backend and no dependencies besides Google Fonts. Hosted on GitHub Pages.
+- **Platform:** a single static HTML page with no build step, no backend and no dependencies besides Google Fonts. Hosted on GitHub Pages.
 - **Mobile first:** works at 375px wide with no sideways scrolling, and has large tap targets and a sticky main button.
 - **Theme:** light and dark, following the system setting.
+- **Navigation:** each step is a browser history entry, so the phone's back gesture steps back through the app. Finished steps in the header can be tapped to jump back.
+- **Resilience:** progress is saved for the browser tab, so a refresh or app switch doesn't lose it.
+- **Sharing:** link preview (title, description, image), app icon and web app manifest for "Add to Home Screen".
 - **Accessibility:** real buttons with `aria-pressed` and `aria-expanded`, and visible focus states.
 - **Privacy:** no analytics and no data leaves the device. History lives in `localStorage` only and the app works fine if storage is blocked.
 - **Performance:** loads instantly. It's one small file.
@@ -147,5 +152,4 @@ This is a personal project, so success is informal:
 - **Dessert:** a "Dessert after?" add-on on the winner screen (ice cream & gelato, waffles & crêpes, cakes & bakery, cookie dough & milkshakes, Asian desserts), rather than a 21st cuisine. Not decided.
 - Dietary filters (vegetarian, halal, gluten-free) as extra dealbreakers.
 - Location-aware results instead of a Maps search link.
-- Install as a home-screen app (PWA manifest and icon).
 - Not yet tested on a real phone.
