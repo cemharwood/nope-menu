@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Nope Menu</title>
+<meta name="description" content="How Nope Menu works: the problem, the flow, every feature, and the product requirements behind it.">
+<meta name="theme-color" content="#F2B705">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About Nope Menu">
+<meta property="og:description" content="Don't say what you want. Say what you don't. How the dinner picker works, feature by feature.">
+<meta property="og:url" content="https://cemharwood.github.io/nope-menu/about.html">
+<meta property="og:image" content="https://cemharwood.github.io/nope-menu/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@500&display=swap">
+<style>
+/* Same palette and type as the app, so the page feels like part of it */
+:root{
+  --bg:#EDF2E8; --surface:#FFFFFF; --ink:#24182F; --muted:#675E72; --line:#D3DACD;
+  --accent:#F2B705; --accent-ink:#24182F; --nope:#CF3A24; --keep:#2B7A57; --tint:#E3EADC;
+  --display:"Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#16101C; --surface:#211929; --ink:#F2ECF6; --muted:#A99FB3; --line:#382E43; --tint:#1C1523;
+  --accent:#F5C531; --accent-ink:#1B1322; --nope:#FF6A52; --keep:#5CC596; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#16101C; --surface:#211929; --ink:#F2ECF6; --muted:#A99FB3; --line:#382E43; --tint:#1C1523;
+  --accent:#F5C531; --accent-ink:#1B1322; --nope:#FF6A52; --keep:#5CC596; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(20px, env(safe-area-inset-left, 0px))}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.035em;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.8rem,8.5vw,6rem)}
+h2{font-size:clamp(2rem,5.5vw,3.4rem)}
+h3{font-size:1.35rem;letter-spacing:-.02em;line-height:1.15}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.strike{position:relative;display:inline-block;color:var(--muted)}
+.strike::after{content:"";position:absolute;left:-4%;right:-4%;top:54%;height:.11em;background:var(--nope);transform:rotate(-4deg);border-radius:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font:inherit;font-weight:700;font-size:1rem;background:var(--accent);color:var(--accent-ink);text-decoration:none;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* Top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 85%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand img{width:28px;height:28px;border-radius:8px}
+.brand s{text-decoration-color:var(--nope);text-decoration-thickness:3px}
+.bar nav{display:flex;gap:4px;font-size:.9rem;font-weight:500}
+.bar nav a{text-decoration:none;padding:6px 10px;border-radius:999px;color:var(--muted)}
+.bar nav a:hover{color:var(--ink);background:var(--surface)}
+.bar .btn{padding:8px 14px;font-size:.88rem;border-radius:999px}
+@media (max-width:860px){.bar nav{display:none}}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding:72px 0 88px}
+.hero .lede{font-size:1.2rem;color:var(--muted);max-width:34em;margin-top:24px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:40px;padding-top:24px;border-top:2px dashed var(--line)}
+.stats b{display:block;font-family:var(--display);font-size:2rem;letter-spacing:-.03em;line-height:1}
+.stats span{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:48px;padding-top:48px}}
+
+/* Phone frame with the real app running inside */
+.phone{justify-self:center;width:min(340px,100%);aspect-ratio:375/760;border-radius:44px;padding:12px;background:#0d0a11;box-shadow:0 30px 80px rgba(20,10,30,.28),0 0 0 1.5px #2d2436 inset;position:relative;rotate:2deg}
+.phone::before{content:"";position:absolute;top:20px;left:50%;translate:-50% 0;width:90px;height:22px;border-radius:999px;background:#0d0a11;z-index:2}
+.phone iframe{width:100%;height:100%;border:0;border-radius:34px;background:var(--bg);display:block}
+.phone-note{text-align:center;margin-top:14px;font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+section.block{padding:96px 0;border-top:2px dashed var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:end;margin-bottom:48px}
+.head p{color:var(--muted);font-size:1.08rem}
+.head .eyebrow{grid-column:1/-1;margin-bottom:-8px}
+@media (max-width:800px){.head{grid-template-columns:1fr}}
+
+/* Problem: a little chat */
+.chat{display:flex;flex-direction:column;gap:10px;max-width:520px}
+.bubble{padding:12px 16px;border-radius:20px;max-width:80%;font-weight:500}
+.bubble.them{background:var(--surface);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+.bubble.me{background:var(--accent);color:var(--accent-ink);align-self:flex-end;border-bottom-right-radius:6px}
+.bubble.nope{text-decoration:line-through;text-decoration-color:var(--nope);text-decoration-thickness:2px}
+.problem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.problem .big{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3.5vw,2.4rem);line-height:1.1;letter-spacing:-.03em}
+.problem .big em{font-style:normal;color:var(--nope)}
+@media (max-width:800px){.problem{grid-template-columns:1fr}}
+
+/* Flow */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:s;position:relative}
+.flow li{list-style:none;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:20px 18px;counter-increment:s;position:relative}
+.flow li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:.75rem;color:var(--muted);display:block;margin-bottom:28px}
+.flow li b{display:block;font-family:var(--display);font-size:1.25rem;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px}
+.flow li span{font-size:.9rem;color:var(--muted);line-height:1.4;display:block}
+.flow li i{position:absolute;top:18px;right:16px;font-style:normal;font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.flow li.win{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.flow li.win span,.flow li.win::before{color:var(--accent-ink);opacity:.75}
+.flow-ul{margin:0;padding:0;display:contents}
+@media (max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow li.win{grid-column:1/-1}}
+@media (max-width:480px){.flow{grid-template-columns:1fr}}
+.skipnote{margin-top:16px;font-size:.92rem;color:var(--muted);display:flex;gap:10px;align-items:baseline}
+.skipnote b{color:var(--ink)}
+
+/* Feature rows: text + a mock of that screen */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding:56px 0}
+.feature + .feature{border-top:1px solid var(--line)}
+.feature:nth-of-type(even) .copy{order:2}
+.feature .copy{display:flex;flex-direction:column;gap:16px}
+.feature .copy .num{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--nope)}
+.feature h3{font-size:clamp(1.7rem,3.5vw,2.4rem);letter-spacing:-.03em;line-height:1.05}
+.feature ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.feature li{padding-left:28px;position:relative;color:var(--muted)}
+.feature li b{color:var(--ink);font-weight:700}
+.feature li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:4px;background:var(--keep);opacity:.85}
+@media (max-width:860px){.feature{grid-template-columns:1fr;gap:28px}.feature:nth-of-type(even) .copy{order:0}}
+
+/* Mock screen pieces (styled like the app) */
+.mock{background:var(--tint);border:1.5px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.mock .q{font-family:var(--display);font-weight:800;font-size:1.1rem;letter-spacing:-.02em}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:2px}
+.opt b{font-weight:700}
+.opt span{font-size:.8rem;color:var(--muted);line-height:1.3}
+.opt em{font-style:normal;font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-top:4px}
+.opt.on{border-color:var(--keep);box-shadow:inset 0 0 0 1.5px var(--keep)}
+.opt.on b{color:var(--keep)}
+.opt.veto.on{border-color:var(--nope);box-shadow:inset 0 0 0 1.5px var(--nope)}
+.opt.veto.on b{color:var(--nope);text-decoration:line-through}
+.pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pill{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+.pill b{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill small{font-size:.74rem;color:var(--muted);line-height:1.3}
+.pill.good{border-color:var(--keep)}
+.pill.good b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--keep)}
+.pill.x{border-color:var(--nope)}
+.pill.x b{text-decoration:line-through;text-decoration-color:var(--nope);text-decoration-thickness:2px;color:var(--muted)}
+.pill.ruled{opacity:.5;border-style:dashed}
+.pill.ruled b{text-decoration:line-through}
+.tag{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.04em;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 4px}
+.price{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.price i{font-style:normal;opacity:.35}
+.sec{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sec b{font-family:var(--display);font-size:1.05rem;letter-spacing:-.02em}
+.sec small{display:block;font-size:.8rem;color:var(--muted)}
+.mini{border:1.5px solid var(--nope);color:var(--nope);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:700;flex:none}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.pick{border:2px solid var(--line);background:var(--surface);border-radius:18px;padding:18px 14px;display:flex;flex-direction:column;gap:4px;min-height:150px}
+.pick .name{font-family:var(--display);font-weight:800;font-size:1.45rem;letter-spacing:-.03em;line-height:1.05}
+.pick .blurb{font-size:.82rem;color:var(--muted)}
+.pick .dishes{margin-top:auto;font-family:var(--mono);font-size:.64rem;text-transform:uppercase;color:var(--muted)}
+.pick.chosen{border-color:var(--keep)}
+.or{display:grid;place-items:center;font-family:var(--display);font-weight:800;color:var(--muted)}
+.progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:62%;background:var(--keep);border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--keep);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.chip::before{content:"+ ";color:var(--keep);font-weight:700}
+.ticket{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;position:relative}
+.ticket::before,.ticket::after{content:"";position:absolute;top:58px;width:18px;height:18px;border-radius:50%;background:var(--tint);border:1.5px solid var(--line)}
+.ticket::before{left:-10px;clip-path:inset(0 0 0 50%)}
+.ticket::after{right:-10px;clip-path:inset(0 50% 0 0)}
+.ticket .top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:2px dashed var(--line);padding-bottom:12px}
+.ticket .win{font-family:var(--display);font-weight:800;font-size:2.6rem;letter-spacing:-.04em;line-height:.95}
+.why{display:flex;gap:6px;flex-wrap:wrap}
+.why span{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;color:var(--keep);border:1px solid var(--keep);border-radius:999px;padding:2px 8px}
+.ticket ul{margin:0;padding:0;list-style:none}
+.ticket li{display:flex;justify-content:space-between;font-size:.9rem;border-bottom:1px dotted var(--line);padding:5px 0}
+.ticket li span:last-child{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.fakebtn{background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:11px;text-align:center;font-weight:700;font-size:.92rem}
+.week{display:flex;flex-direction:column;gap:6px}
+.day{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px;display:grid;grid-template-columns:40px repeat(3,minmax(0,1fr));gap:5px;align-items:center}
+.day.today{border-color:var(--ink)}
+.dn{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.1}
+.dn b{display:block;font-family:var(--display);font-size:1.2rem;color:var(--ink)}
+.slot{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 7px;min-width:0}
+.slot span{display:block;font-family:var(--mono);font-size:.56rem;text-transform:uppercase;color:var(--muted)}
+.slot b{display:block;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.empty{border-style:dashed}
+.slot.empty b{color:var(--muted);font-weight:500}
+.banner{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.85rem}
+
+/* Menu explorer */
+.explorer{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}
+.controls{position:sticky;top:84px;display:flex;flex-direction:column;gap:20px;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:20px}
+.controls h4{margin:0 0 8px;font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:500}
+.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.toggle{font:inherit;font-size:.88rem;font-weight:500;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.toggle[aria-pressed="true"]{border-color:var(--keep);background:var(--keep);color:var(--bg)}
+.toggle.v[aria-pressed="true"]{border-color:var(--nope);background:var(--nope);color:#fff}
+.count{font-family:var(--display);font-weight:800;font-size:2.4rem;letter-spacing:-.03em;line-height:1}
+.count small{font-size:1rem;color:var(--muted)}
+.reset{font:inherit;font-size:.85rem;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}
+.regions{display:flex;flex-direction:column;gap:28px}
+.region h4{margin:0 0 10px;font-family:var(--display);font-size:1.2rem;letter-spacing:-.02em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;transition:opacity .2s,border-color .2s,transform .2s}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card b{font-family:var(--display);font-size:1.08rem;letter-spacing:-.02em;line-height:1.15;display:flex;gap:6px;align-items:center}
+.card .covers{font-size:.84rem;color:var(--muted);line-height:1.35}
+.card .dishes{font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin-top:auto}
+.card .tags{display:flex;gap:4px;flex-wrap:wrap}
+.card .tags span{font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
+.card .tags span.db{border-color:var(--nope);color:var(--nope)}
+.card.good{border-color:var(--keep);transform:translateY(-2px)}
+.card.good b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--keep);flex:none}
+.card.out{opacity:.38}
+.card.out b{text-decoration:line-through;text-decoration-color:var(--nope);text-decoration-thickness:2px}
+.card .why-out{font-family:var(--mono);font-size:.64rem;text-transform:uppercase;color:var(--nope)}
+@media (max-width:860px){.explorer{grid-template-columns:1fr}.controls{position:static}}
+
+/* Scoring table */
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.tcard{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:22px;overflow-x:auto}
+.tcard h3{margin-bottom:6px}
+.tcard p{font-size:.92rem;color:var(--muted);margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500}
+td.n{font-family:var(--mono);white-space:nowrap}
+td.n.up{color:var(--keep)} td.n.down{color:var(--nope)}
+.callout{margin-top:16px;background:var(--accent);color:var(--accent-ink);border-radius:16px;padding:18px 20px;font-weight:500}
+
+/* PRD grids */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.panel h3{font-size:1.25rem}
+.panel ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.panel li{padding-left:22px;position:relative;font-size:.95rem}
+.panel li::before{content:"✓";position:absolute;left:0;color:var(--keep);font-weight:700}
+.panel.no li::before{content:"✕";color:var(--nope)}
+.panel .k{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.big-goal{font-family:var(--display);font-weight:800;font-size:3rem;letter-spacing:-.04em;line-height:1}
+.decisions{display:flex;flex-direction:column}
+.dec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;padding:18px 0;border-bottom:1px dashed var(--line)}
+.dec b{font-family:var(--display);font-size:1.1rem;letter-spacing:-.02em;line-height:1.2}
+.dec span{color:var(--muted)}
+@media (max-width:640px){.dec{grid-template-columns:1fr;gap:4px}}
+.roadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.road{border:1.5px dashed var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.road .status{align-self:flex-start;font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.08em;border-radius:999px;padding:2px 8px;background:var(--tint);border:1px solid var(--line);color:var(--muted)}
+.road .status.next{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.road b{font-family:var(--display);font-size:1.1rem;letter-spacing:-.02em}
+.road span{font-size:.9rem;color:var(--muted)}
+
+/* Closing */
+.closing{padding:110px 0;text-align:center;border-top:2px dashed var(--line)}
+.closing h2{max-width:14ch;margin:0 auto}
+.closing .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+footer{padding:28px 0 48px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon.svg" alt=""><span><s>Nope</s> Menu</span></a>
+    <nav aria-label="Sections">
+      <a href="#problem">Problem</a><a href="#flow">How it works</a><a href="#features">Features</a><a href="#menu">Menu</a><a href="#scoring">Scoring</a><a href="#prd">PRD</a>
+    </nav>
+    <a class="btn" href="./">Open the app</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">A dinner picker for the “I don't mind, you pick” moment</span>
+        <h1 style="margin-top:18px">Don't say what you <span class="strike">want</span>.<br>Say what you don't.</h1>
+        <p class="lede">Nope Menu helps couples decide where to eat in under two minutes. It asks what she <em>doesn't</em> fancy, narrows the list down, and finishes with a quick head-to-head until one cuisine wins.</p>
+        <div class="ctas"><a class="btn" href="./">Try it now →</a><a class="btn ghost" href="#flow">See how it works</a></div>
+        <div class="stats">
+          <div><b>20</b><span>Cuisines</span></div>
+          <div><b>&lt;2 min</b><span>To decide</span></div>
+          <div><b>0</b><span>Accounts needed</span></div>
+          <div><b>1</b><span>HTML file</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="phone"><iframe src="./" title="Nope Menu app, running live" loading="lazy"></iframe></div>
+        <p class="phone-note">↑ The real app. Tap around.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="block" id="problem">
+    <div class="wrap">
+      <div class="problem">
+        <div class="chat reveal" aria-label="A familiar conversation">
+          <div class="bubble me">Where do you want to eat?</div>
+          <div class="bubble them">I don't mind, you pick.</div>
+          <div class="bubble me">How about Italian?</div>
+          <div class="bubble them">Hmm, not Italian.</div>
+          <div class="bubble me">Thai?</div>
+          <div class="bubble them">Had it last week.</div>
+          <div class="bubble me nope">Okay, what DO you want?</div>
+        </div>
+        <div class="reveal" style="display:flex;flex-direction:column;gap:20px">
+          <span class="eyebrow">01 · The problem</span>
+          <p class="big">Most people can't name what they want to eat. But they <em>always</em> know what they don't.</p>
+          <p class="muted">The usual back-and-forth is slow, a bit frustrating, and often ends on a compromise nobody was excited about. Nope Menu turns that around: rule things out, then choose between what's left, two at a time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="flow">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">02 · How it works</span>
+        <h2>Five quick steps, two of them optional.</h2>
+        <p>Every step can be skipped or revisited, and anything removed can be brought back. The phone's back gesture steps back through the app, and progress survives a refresh.</p>
+      </div>
+      <ol class="flow reveal" style="padding:0;margin:0">
+        <li><i>Optional</i><b>Mood</b><span>How hungry, and comfort food or fresh and light. Reorders the list.</span></li>
+        <li><i>Optional</i><b>Dealbreakers</b><span>No spicy, no heavy, or no fried. Removes those cuisines.</span></li>
+        <li><b>Cross out</b><span>Tap every cuisine that's a no, or nope a whole region.</span></li>
+        <li><b>This or that</b><span>Everything left, two at a time, until one wins.</span></li>
+        <li class="win"><b>Dinner</b><span>Dishes to try, a Maps link, and it's saved to the diary.</span></li>
+      </ol>
+      <p class="skipnote reveal"><b>In a hurry?</b> “Skip to cross out” jumps straight to step 3, and “Just pick one for us” picks at random from what's left, favouring the best matches.</p>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">03 · Features</span>
+        <h2>Everything the app does, screen by screen.</h2>
+        <p>Each section below shows a mock of the real screen. Green means a good match, red means ruled out, and yellow tags come from the meal diary.</p>
+      </div>
+
+      <div class="feature reveal">
+        <div class="copy">
+          <span class="num">Mood</span>
+          <h3>Two questions that only change the order.</h3>
+          <ul>
+            <li><b>How hungry?</b> Light bite, proper meal or starving.</li>
+            <li><b>What kind of food?</b> Comfort food or fresh and light.</li>
+            <li>Nothing is removed. Matching cuisines move up and get a <b>green dot</b>.</li>
+            <li>A live “Top matches so far” line updates as she answers.</li>
+          </ul>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <span class="q">How hungry is she?</span>
+          <div class="opts"><div class="opt on"><b>Light bite</b><span>Smaller, lighter food</span><em>e.g. Vietnamese, Greek</em></div><div class="opt"><b>Proper meal</b><span>A normal-sized dinner</span><em>Anything goes</em></div><div class="opt"><b>Starving</b><span>Big portions, fast</span><em>e.g. American, Turkish</em></div></div>
+          <span class="q" style="margin-top:8px">What kind of food?</span>
+          <div class="opts"><div class="opt"><b>Comfort food</b><span>Warm, filling, cosy</span></div><div class="opt on"><b>Fresh &amp; light</b><span>Clean, zingy, not stodgy</span></div></div>
+        </div>
+      </div>
+
+      <div class="feature reveal">
+        <div class="copy">
+          <span class="num">Dealbreakers</span>
+          <h3>Three hard nos, each one spelled out.</h3>
+          <ul>
+            <li><b>No spicy food:</b> cuisines with chilli heat as standard.</li>
+            <li><b>No heavy food:</b> creamy curries, pizza and pasta, pies and roasts, burgers.</li>
+            <li><b>No fried or greasy food:</b> battered, deep-fried, takeaway classics.</li>
+            <li>Each one lists exactly which cuisines it removes, and any of them can be brought back later.</li>
+          </ul>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="opt veto on"><b>No spicy food</b><span>Cuisines where most dishes come with chilli heat as standard.</span><em>Removes 6: Korean, Thai, Indian &amp; South Asian…</em></div>
+          <div class="opt veto"><b>No heavy food</b><span>Rich, filling food that sits in your stomach.</span><em>Removes 7: Indian, Italian, British…</em></div>
+          <div class="opt veto"><b>No fried or greasy food</b><span>Deep-fried and oily food.</span><em>Removes 4: Chinese, Korean, British, American</em></div>
+        </div>
+      </div>
+
+      <div class="feature reveal">
+        <div class="copy">
+          <span class="num">Cross out</span>
+          <h3>Twenty cuisines in four regions.</h3>
+          <ul>
+            <li>Tap a cuisine to cross it out, or <b>Nope</b> a whole region at once.</li>
+            <li>Each card says what it covers and shows a rough <b>price</b>, £ to £££.</li>
+            <li>Cuisines removed by a dealbreaker show why, and one tap brings them back.</li>
+            <li><b>Bring everything back</b> resets the lot.</li>
+          </ul>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="sec"><div><b>European</b> <span class="price">4/6</span><small>Greek, Italian, Spanish &amp; Portuguese +1 more</small></div><span class="mini">Nope</span></div>
+          <div class="pills">
+            <div class="pill good"><b>Greek</b><small>Souvlaki, gyros, halloumi</small><span class="price">££<i>£</i></span></div>
+            <div class="pill"><b>Italian <span class="tag">last night</span></b><small>Pizza, pasta, risotto</small><span class="price">££<i>£</i></span></div>
+            <div class="pill x"><b>British</b><small>Fish &amp; chips, pub grub</small></div>
+            <div class="pill ruled"><b>French</b><small>Ruled out: heavy · tap to bring back</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature reveal">
+        <div class="copy">
+          <span class="num">This or that</span>
+          <h3>A head-to-head through everything that's left.</h3>
+          <ul>
+            <li>Two cards at a time. The one she picks stays in, the other is knocked out.</li>
+            <li>It covers <b>every</b> remaining cuisine. Weaker matches come first, so the strongest meet at the end.</li>
+            <li><b>Neither</b> knocks out both. <b>Either's fine</b> picks one at random.</li>
+            <li><b>Undo last pick</b>, or tap a knocked-out cuisine to put it back in.</li>
+          </ul>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <span class="eyebrow">5 left · round 4 of 8</span>
+          <div class="progress"><i></i></div>
+          <div class="vs">
+            <div class="pick chosen"><span class="name">Japanese</span><span class="blurb">Sushi, ramen, katsu, udon</span><span class="price">££<i>£</i></span><span class="dishes">Salmon sushi · Tonkotsu ramen</span></div>
+            <div class="or">or</div>
+            <div class="pick"><span class="name">Mexican &amp; Tex-Mex</span><span class="blurb">Tacos, burritos, fajitas</span><span class="price">£<i>££</i></span><span class="dishes">Al pastor tacos · Burrito</span></div>
+          </div>
+          <span class="eyebrow">Knocked out · tap to put back in</span>
+          <div class="chips"><span class="chip">Thai</span><span class="chip">Turkish</span><span class="chip">Chinese</span></div>
+        </div>
+      </div>
+
+      <div class="feature reveal">
+        <div class="copy">
+          <span class="num">The result</span>
+          <h3>An order ticket, ready to go.</h3>
+          <ul>
+            <li>Three dishes to try, and why it fits her mood and goals.</li>
+            <li><b>Find nearby</b> opens a Google Maps search for that cuisine.</li>
+            <li><b>Actually, nope</b> rules it out and offers the runner-up straight away.</li>
+            <li>The winner is saved to the meal diary as that night's dinner.</li>
+          </ul>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="ticket">
+            <div class="top"><span>Order up</span><span>19:42</span></div>
+            <span class="eyebrow">Tonight you're having</span>
+            <span class="win">Japanese</span>
+            <div class="why"><span>fresh</span><span>light bite</span><span>lighter</span></div>
+            <ul><li><span>Salmon sushi</span><span>start here</span></li><li><span>Tonkotsu ramen</span><span>also good</span></li><li><span>Chicken katsu curry</span><span>also good</span></li></ul>
+            <div class="fakebtn">Find japanese nearby</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature reveal">
+        <div class="copy">
+          <span class="num">Meal diary</span>
+          <h3>A week of meals, so she doesn't have the same thing twice.</h3>
+          <ul>
+            <li>Breakfast, lunch and dinner for each day. Log a cuisine, <b>home-cooked</b>, <b>skipped</b>, or a short note.</li>
+            <li>Every dinner pick is saved automatically.</li>
+            <li>Anything from the last couple of days <b>moves down the list</b> and gets a yellow tag, like “last night”.</li>
+            <li><b>Plan ahead:</b> tap a future dinner and pick it now. A banner shows which night it's for.</li>
+            <li>Kept on her phone only. No login.</li>
+          </ul>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="week">
+            <div class="day"><div class="dn">Mon<b>30</b></div><div class="slot empty"><span>Breakfast</span><b>+ Add</b></div><div class="slot"><span>Lunch</span><b>Meal deal</b></div><div class="slot"><span>Dinner</span><b>Italian</b></div></div>
+            <div class="day today"><div class="dn">Today<b>1</b></div><div class="slot"><span>Breakfast</span><b>Home-cooked</b></div><div class="slot"><span>Lunch</span><b>Japanese</b></div><div class="slot"><span>Dinner</span><b>Greek</b></div></div>
+            <div class="day"><div class="dn">Wed<b>2</b></div><div class="slot empty"><span>Breakfast</span><b>+ Add</b></div><div class="slot empty"><span>Lunch</span><b>+ Add</b></div><div class="slot"><span>Dinner</span><b>Mexican</b></div></div>
+          </div>
+          <div class="banner">Picking dinner for Thursday 3 Dec</div>
+        </div>
+      </div>
+
+      <div class="feature reveal">
+        <div class="copy">
+          <span class="num">Health goals</span>
+          <h3>Gentle nudges, never rules.</h3>
+          <ul>
+            <li>Picked once and remembered: <b>eat lighter</b>, <b>less fried food</b>, <b>more veg</b>, <b>more protein</b>.</li>
+            <li><b>Balance the week</b> uses the diary: after two or more heavy meals in three days, lighter food moves up.</li>
+            <li>Goals only reorder and add green dots. No calorie counts, no “good” or “bad” food.</li>
+          </ul>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="opt on"><b>Eat lighter</b><span>Fresh cuisines move up, heavy ones move down.</span><em>Favours: Japanese, Thai, Vietnamese, Greek…</em></div>
+          <div class="opt"><b>Less fried food</b><span>Fried and greasy cuisines move down.</span><em>Moves down: Chinese, Korean, British, American</em></div>
+          <div class="opt on"><b>More veg</b><span>Cuisines with lots of vegetable dishes move up.</span><em>Favours: Thai, Vietnamese, Indian, Greek…</em></div>
+          <div class="opt"><b>Balance the week</b><span>After two or more heavy meals in three days, lighter food moves up.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="menu">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">04 · The menu</span>
+        <h2>Explore all 20 cuisines.</h2>
+        <p>Similar cuisines are merged, so the list stays short. Try the toggles: dealbreakers cross cuisines out, and mood and goals move good matches up with a green dot, just like in the app.</p>
+      </div>
+      <div class="explorer">
+        <aside class="controls" aria-label="Menu filters">
+          <div><div class="count"><span id="left">20</span><small> / 20 left</small></div></div>
+          <div><h4>Dealbreakers</h4><div class="toggles" id="t-veto"></div></div>
+          <div><h4>Mood</h4><div class="toggles" id="t-mood"></div></div>
+          <div><h4>Health goals</h4><div class="toggles" id="t-goal"></div></div>
+          <button class="reset" id="reset">Reset</button>
+        </aside>
+        <div class="regions" id="regions" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="scoring">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">05 · Under the hood</span>
+        <h2>How the order is worked out.</h2>
+        <p>Each cuisine gets a score from her mood answers, health goals and the meal diary. Higher scores go to the top and meet later in this or that. A cuisine within 2 points of the best (and at least 2) gets a green dot.</p>
+      </div>
+      <div class="tables reveal">
+        <div class="tcard">
+          <h3>Mood</h3><p>Answers add up.</p>
+          <table>
+            <tr><th>Answer</th><th>Effect</th></tr>
+            <tr><td>Light bite</td><td class="n up">fresh +2 <span class="down">heavy −2</span></td></tr>
+            <tr><td>Proper meal</td><td class="n">no change</td></tr>
+            <tr><td>Starving</td><td class="n up">heavy +2, quick +1</td></tr>
+            <tr><td>Comfort food</td><td class="n up">comfort +2</td></tr>
+            <tr><td>Fresh &amp; light</td><td class="n up">fresh +2 <span class="down">heavy −1</span></td></tr>
+          </table>
+        </div>
+        <div class="tcard">
+          <h3>Health goals</h3><p>Picked once, applied every time.</p>
+          <table>
+            <tr><th>Goal</th><th>Effect</th></tr>
+            <tr><td>Eat lighter</td><td class="n up">fresh +2 <span class="down">heavy −2</span></td></tr>
+            <tr><td>Less fried</td><td class="n down">fried −3</td></tr>
+            <tr><td>More veg</td><td class="n up">veg +2</td></tr>
+            <tr><td>More protein</td><td class="n up">protein +2</td></tr>
+            <tr><td>Balance the week</td><td class="n">after 2+ heavy meals:<br><span class="down">heavy −2</span> <span class="up">fresh +2</span></td></tr>
+          </table>
+        </div>
+        <div class="tcard">
+          <h3>Meal diary</h3><p>Recent meals count against a cuisine.</p>
+          <table>
+            <tr><th>When she had it</th><th>Effect</th></tr>
+            <tr><td>Same day</td><td class="n down">−3</td></tr>
+            <tr><td>1 day either side</td><td class="n down">−3</td></tr>
+            <tr><td>2 days either side</td><td class="n down">−1</td></tr>
+            <tr><td>Longer ago</td><td class="n">no change</td></tr>
+          </table>
+        </div>
+      </div>
+      <p class="callout reveal"><b>Soft vs hard.</b> Mood, goals and the diary only change the order. The only things that remove a cuisine are a dealbreaker or her own tap, and both can be undone.</p>
+    </div>
+  </section>
+
+  <section class="block" id="prd">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">06 · Product requirements</span>
+        <h2>What it's for, and what it isn't.</h2>
+        <p>The highlights of the PRD. The full document is <a href="https://github.com/cemharwood/nope-menu/blob/main/PRD.md">on GitHub</a>.</p>
+      </div>
+
+      <div class="grid2 reveal">
+        <div class="panel"><span class="k">Goal</span><span class="big-goal">&lt; 2 min</span><p class="muted">From “I don't mind” to a decision, without falling back to “you pick”.</p></div>
+        <div class="panel"><span class="k">Goal</span><span class="big-goal">Hers</span><p class="muted">The person deciding should feel the choice was theirs, not one pushed on them.</p></div>
+        <div class="panel"><span class="k">Goal</span><span class="big-goal">0 friction</span><p class="muted">No account, no install, no sign-in. Open the link and go, one-handed on a phone.</p></div>
+      </div>
+
+      <div class="grid2 reveal" style="margin-top:16px">
+        <div class="panel">
+          <h3>In scope</h3>
+          <ul>
+            <li>Choosing a cuisine for tonight or a future night</li>
+            <li>Mood, dealbreakers, cross out and this or that</li>
+            <li>A meal diary and health goals stored on the phone</li>
+            <li>Link out to Google Maps for nearby places</li>
+          </ul>
+        </div>
+        <div class="panel no">
+          <h3>Out of scope (for now)</h3>
+          <ul>
+            <li>Picking a specific restaurant, booking or ordering</li>
+            <li>Individual dishes. It stays at cuisine level</li>
+            <li>Accounts, syncing between phones, anything social</li>
+            <li>Calorie or nutrient tracking</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Built to be</h3>
+          <ul>
+            <li><b>Static:</b> one HTML page on GitHub Pages, no backend</li>
+            <li><b>Mobile first:</b> works at 375px with big tap targets</li>
+            <li><b>Private:</b> no analytics; data never leaves the phone</li>
+            <li><b>Themed:</b> light and dark, following the system</li>
+            <li><b>Accessible:</b> real buttons, pressed states, visible focus</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="reveal" style="margin:64px 0 8px;font-size:clamp(1.6rem,3.5vw,2.2rem)">Decisions along the way</h3>
+      <div class="decisions reveal">
+        <div class="dec"><b>Ask what she doesn't want</b><span>Far easier to answer than “what do you want?”</span></div>
+        <div class="dec"><b>Cuisines only, merged</b><span>Individual foods made the list too long and too specific.</span></div>
+        <div class="dec"><b>Mood reorders, never removes</b><span>A soft hint shouldn't hide something she might still want.</span></div>
+        <div class="dec"><b>Only three dealbreakers</b><span>More felt like too many and overlapped with cross out.</span></div>
+        <div class="dec"><b>This or that covers every option</b><span>Nothing left in gets skipped without her choosing.</span></div>
+        <div class="dec"><b>Diary on the phone, not behind a login</b><span>Accounts add friction and a server; the app lives on one phone anyway.</span></div>
+        <div class="dec"><b>Goals nudge, never block</b><span>No calorie counts or food labels, so it stays quick and stress-free.</span></div>
+      </div>
+
+      <h3 class="reveal" style="margin:64px 0 20px;font-size:clamp(1.6rem,3.5vw,2.2rem)">What could come next</h3>
+      <div class="roadmap reveal">
+        <div class="road"><span class="status next">Idea</span><b>Dessert after?</b><span>An add-on on the result screen: gelato, waffles, bakery, Asian desserts.</span></div>
+        <div class="road"><span class="status">Idea</span><b>Dietary filters</b><span>Vegetarian, halal and gluten-free as extra dealbreakers.</span></div>
+        <div class="road"><span class="status">Idea</span><b>Shared diary</b><span>A magic-link login to sync the diary between two phones.</span></div>
+        <div class="road"><span class="status">Idea</span><b>Real places nearby</b><span>Location-aware results instead of a Maps search link.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <span class="eyebrow">Hungry yet?</span>
+      <h2 style="margin-top:16px">Pass the phone over. Only she gets to tap.</h2>
+      <div class="ctas"><a class="btn" href="./">Open Nope Menu →</a><a class="btn ghost" href="https://github.com/cemharwood/nope-menu">View on GitHub</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span><s style="text-decoration-color:var(--nope)">Nope</s> Menu · a single-file web app</span><span><a href="./">App</a> · <a href="https://github.com/cemharwood/nope-menu/blob/main/PRD.md">PRD</a> · <a href="https://github.com/cemharwood/nope-menu">Source</a></span></div>
+</footer>
+
+<script>
+// Copied from the app's cuisine list (index.html), so the explorer matches it exactly
+const CUISINES = [{"id": "chinese", "name": "Chinese", "blurb": "Takeaway, dim sum, Sichuan, hot pot", "price": 1, "tags": ["fried"], "m": ["comfort", "familiar", "social", "quick"], "dishes": ["Salt & pepper chicken", "Dim sum basket", "Crispy duck pancakes"], "group": "Asian"}, {"id": "japanese", "name": "Japanese", "blurb": "Sushi, ramen, katsu, udon", "price": 2, "tags": [], "m": ["fresh", "comfort", "treat", "different", "protein"], "dishes": ["Salmon sushi", "Tonkotsu ramen", "Chicken katsu curry"], "group": "Asian"}, {"id": "korean", "name": "Korean", "blurb": "BBQ, fried chicken, bibimbap", "price": 2, "tags": ["spicy", "fried"], "m": ["social", "treat", "different", "comfort", "protein"], "dishes": ["Korean fried chicken", "Bulgogi", "Bibimbap"], "group": "Asian"}, {"id": "thai", "name": "Thai", "blurb": "Curries, pad thai, satay", "price": 2, "tags": ["spicy"], "m": ["fresh", "familiar", "social", "veg"], "dishes": ["Pad thai", "Green curry", "Chicken satay"], "group": "Asian"}, {"id": "viet", "name": "Vietnamese", "blurb": "Pho, banh mi, summer rolls", "price": 1, "tags": [], "m": ["fresh", "different", "quick", "veg"], "dishes": ["Beef pho", "Banh mi", "Summer rolls"], "group": "Asian"}, {"id": "indian", "name": "Indian & South Asian", "blurb": "Curry, biryani, dosa, Nepalese, Sri Lankan", "price": 2, "tags": ["spicy", "heavy"], "m": ["comfort", "familiar", "social", "veg"], "dishes": ["Butter chicken", "Chicken biryani", "Masala dosa"], "group": "Asian"}, {"id": "malay", "name": "Malaysian & Indonesian", "blurb": "Laksa, rendang, nasi goreng, Filipino", "price": 2, "tags": ["spicy"], "m": ["different", "comfort"], "dishes": ["Laksa", "Beef rendang", "Nasi goreng"], "group": "Asian"}, {"id": "italian", "name": "Italian", "blurb": "Pizza, pasta, risotto", "price": 2, "tags": ["heavy"], "m": ["comfort", "familiar", "treat", "social", "quick"], "dishes": ["Margherita pizza", "Cacio e pepe", "Tiramisu"], "group": "European"}, {"id": "british", "name": "British", "blurb": "Fish & chips, pub grub, Sunday roast, pies", "price": 2, "tags": ["heavy", "fried"], "m": ["comfort", "familiar", "quick"], "dishes": ["Fish & chips", "Steak & ale pie", "Sunday roast"], "group": "European"}, {"id": "greek", "name": "Greek", "blurb": "Souvlaki, gyros, halloumi, mezze", "price": 2, "tags": [], "m": ["fresh", "social", "familiar", "veg", "protein"], "dishes": ["Chicken souvlaki", "Halloumi fries", "Greek salad"], "group": "European"}, {"id": "spanish", "name": "Spanish & Portuguese", "blurb": "Tapas, paella, peri-peri chicken", "price": 2, "tags": [], "m": ["social", "treat", "familiar", "protein"], "dishes": ["Patatas bravas", "Seafood paella", "Peri-peri chicken"], "group": "European"}, {"id": "french", "name": "French", "blurb": "Bistro classics, crêpes", "price": 3, "tags": ["heavy"], "m": ["treat"], "dishes": ["Steak frites", "French onion soup", "Crêpes"], "group": "European"}, {"id": "centraleu", "name": "German & Eastern European", "blurb": "Schnitzel, sausages, pierogi, fondue", "price": 2, "tags": ["heavy"], "m": ["comfort", "different"], "dishes": ["Schnitzel", "Pierogi", "Cheese fondue"], "group": "European"}, {"id": "american", "name": "American", "blurb": "Burgers, fried chicken, BBQ, wings, diners, Cajun", "price": 1, "tags": ["heavy", "fried"], "m": ["comfort", "familiar", "quick", "protein"], "dishes": ["Smash burger", "Fried chicken", "Pulled pork"], "group": "The Americas"}, {"id": "mexican", "name": "Mexican & Tex-Mex", "blurb": "Tacos, burritos, fajitas, nachos", "price": 1, "tags": [], "m": ["comfort", "social", "familiar", "quick"], "dishes": ["Al pastor tacos", "Chicken burrito", "Sizzling fajitas"], "group": "The Americas"}, {"id": "carib", "name": "Caribbean", "blurb": "Jerk chicken, curry goat, plantain", "price": 2, "tags": ["spicy"], "m": ["comfort", "different", "protein"], "dishes": ["Jerk chicken", "Rice & peas", "Fried plantain"], "group": "The Americas"}, {"id": "latin", "name": "South American", "blurb": "Brazilian grill, Peruvian ceviche", "price": 3, "tags": [], "m": ["treat", "different", "social", "protein"], "dishes": ["Picanha steak", "Sea bass ceviche", "Pão de queijo"], "group": "The Americas"}, {"id": "turkish", "name": "Turkish", "blurb": "Kebabs, charcoal grills, pide", "price": 1, "tags": ["heavy"], "m": ["familiar", "social", "quick", "comfort", "protein"], "dishes": ["Adana kebab", "Doner wrap", "Lahmacun"], "group": "Middle Eastern & African"}, {"id": "mideast", "name": "Middle Eastern", "blurb": "Lebanese mezze, falafel, shawarma, Persian", "price": 2, "tags": [], "m": ["fresh", "social", "treat", "veg"], "dishes": ["Hummus & flatbread", "Chicken shawarma", "Falafel"], "group": "Middle Eastern & African"}, {"id": "african", "name": "African", "blurb": "Moroccan tagine, Ethiopian, West African", "price": 2, "tags": ["spicy"], "m": ["different", "comfort", "social", "veg"], "dishes": ["Lamb tagine", "Doro wat on injera", "Jollof rice"], "group": "Middle Eastern & African"}];
+const has = (c, t) => c.m.includes(t);
+const heavy = c => c.tags.includes("heavy");
+const VETOES = [{id:"spicy", label:"No spicy"}, {id:"heavy", label:"No heavy"}, {id:"fried", label:"No fried"}];
+const MOODS = [
+  {id:"light", label:"Light bite", score:c => heavy(c) ? -2 : has(c,"fresh") ? 2 : 0},
+  {id:"starving", label:"Starving", score:c => (heavy(c) ? 2 : 0) + (has(c,"quick") ? 1 : 0)},
+  {id:"comfort", label:"Comfort", score:c => has(c,"comfort") ? 2 : 0},
+  {id:"fresh", label:"Fresh & light", score:c => has(c,"fresh") ? 2 : heavy(c) ? -1 : 0},
+];
+const GOALS = [
+  {id:"lighter", label:"Eat lighter", score:c => has(c,"fresh") ? 2 : heavy(c) ? -2 : 0},
+  {id:"lessfried", label:"Less fried", score:c => c.tags.includes("fried") ? -3 : 0},
+  {id:"veg", label:"More veg", score:c => has(c,"veg") ? 2 : 0},
+  {id:"protein", label:"More protein", score:c => has(c,"protein") ? 2 : 0},
+];
+const on = new Set();
+const score = c => [...MOODS, ...GOALS].filter(x => on.has(x.id)).reduce((s, x) => s + x.score(c), 0);
+const anySoft = () => [...MOODS, ...GOALS].some(x => on.has(x.id));
+const vetoed = c => VETOES.find(v => on.has(v.id) && c.tags.includes(v.id));
+
+function toggles(el, list, cls){
+  document.getElementById(el).innerHTML = list.map(x => `<button class="toggle ${cls}" data-id="${x.id}" aria-pressed="false">${x.label}</button>`).join("");
+}
+toggles("t-veto", VETOES, "v"); toggles("t-mood", MOODS, ""); toggles("t-goal", GOALS, "");
+
+function draw(){
+  const live = CUISINES.filter(c => !vetoed(c));
+  const best = Math.max(...live.map(score));
+  const good = c => anySoft() && score(c) >= 2 && score(c) >= best - 2;
+  document.getElementById("left").textContent = live.length;
+  const groups = [...new Set(CUISINES.map(c => c.group))];
+  document.getElementById("regions").innerHTML = groups.map(g => {
+    const items = CUISINES.filter(c => c.group === g).sort((a,b) => (!!vetoed(a) - !!vetoed(b)) || (anySoft() ? score(b) - score(a) : 0));   // ruled-out cards go last
+    return `<div class="region"><h4>${g}</h4><div class="cards">${items.map(c => {
+      const v = vetoed(c);
+      const tags = [...c.tags.map(t => `<span class="db">${t}</span>`), ...c.m.filter(t => ["comfort","fresh","quick","veg","protein"].includes(t)).map(t => `<span>${t}</span>`)].join("");
+      return `<article class="card ${v ? "out" : good(c) ? "good" : ""}">
+        <div class="top"><b>${c.name}</b><span class="price">${"£".repeat(c.price)}<i>${"£".repeat(3 - c.price)}</i></span></div>
+        <span class="covers">${c.blurb}</span>
+        ${v ? `<span class="why-out">Ruled out: ${v.id}</span>` : ""}
+        <div class="tags">${tags}</div>
+        <span class="dishes">${c.dishes.join(" · ")}</span>
+      </article>`;
+    }).join("")}</div></div>`;
+  }).join("");
+}
+document.querySelector(".controls").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "reset"){ on.clear(); document.querySelectorAll(".toggle").forEach(t => t.setAttribute("aria-pressed","false")); return draw(); }
+  const id = b.dataset.id;
+  on.has(id) ? on.delete(id) : on.add(id);
+  b.setAttribute("aria-pressed", on.has(id));
+  draw();
+});
+draw();
+
+// Fade sections in as they scroll into view
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.12}) : null;
+document.querySelectorAll(".reveal").forEach(el => io ? io.observe(el) : el.classList.add("in"));
+</script>

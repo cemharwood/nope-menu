@@ -2,6 +2,8 @@
 
 A web app for the "I don't mind, you pick" dinner moment. Instead of asking what she wants, it asks what she *doesn't* want and narrows down from there.
 
+**Live app:** https://cemharwood.github.io/nope-menu/ · **Explainer site:** https://cemharwood.github.io/nope-menu/about.html
+
 ## How it works
 
 1. **Mood** (optional): how hungry she is, and whether she fancies comfort food or something fresh and light. This only changes the order; good matches get a green dot.
