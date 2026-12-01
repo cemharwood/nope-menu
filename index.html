@@ -187,6 +187,9 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.2rem)
 .pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 
+.goalsline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-size:.88rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--keep);border-radius:10px;padding:8px 8px 8px 12px}
+.goalsline b{color:var(--keep)}
+
 /* Meal diary: a week of days, each with breakfast / lunch / dinner slots */
 .weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
 .weeknav b{font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
@@ -223,35 +226,35 @@ footer{font-size:.78rem;color:var(--muted);text-align:center}
 </div>
 
 <script>
-// One line per cuisine: id | name | what it covers | price 1-3 |dealbreaker tags| mood tags | three dishes | map search
+// One line per cuisine: id | name | what it covers | price 1-3 |dealbreaker tags|mood tags| three dishes | map search
 // Similar cuisines are merged into one (e.g. Mexican & Tex-Mex); "what it covers" says what's inside.
 // Dealbreaker tags: heavy spicy fried
-// Mood tags: comfort fresh quick (treat familiar different social are kept for future questions)
+// Mood tags: comfort fresh quick, plus veg protein for health goals (treat familiar different social are kept for future questions)
 const GROUPS = {
 "Asian": `
 chinese|Chinese|Takeaway, dim sum, Sichuan, hot pot|1|fried|comfort familiar social quick|Salt & pepper chicken;Dim sum basket;Crispy duck pancakes|chinese restaurant
-japanese|Japanese|Sushi, ramen, katsu, udon|2||fresh comfort treat different|Salmon sushi;Tonkotsu ramen;Chicken katsu curry|japanese restaurant
-korean|Korean|BBQ, fried chicken, bibimbap|2|spicy fried|social treat different comfort|Korean fried chicken;Bulgogi;Bibimbap|korean restaurant
-thai|Thai|Curries, pad thai, satay|2|spicy|fresh familiar social|Pad thai;Green curry;Chicken satay|thai restaurant
-viet|Vietnamese|Pho, banh mi, summer rolls|1||fresh different quick|Beef pho;Banh mi;Summer rolls|vietnamese restaurant
-indian|Indian & South Asian|Curry, biryani, dosa, Nepalese, Sri Lankan|2|spicy heavy|comfort familiar social|Butter chicken;Chicken biryani;Masala dosa|indian restaurant
+japanese|Japanese|Sushi, ramen, katsu, udon|2||fresh comfort treat different protein|Salmon sushi;Tonkotsu ramen;Chicken katsu curry|japanese restaurant
+korean|Korean|BBQ, fried chicken, bibimbap|2|spicy fried|social treat different comfort protein|Korean fried chicken;Bulgogi;Bibimbap|korean restaurant
+thai|Thai|Curries, pad thai, satay|2|spicy|fresh familiar social veg|Pad thai;Green curry;Chicken satay|thai restaurant
+viet|Vietnamese|Pho, banh mi, summer rolls|1||fresh different quick veg|Beef pho;Banh mi;Summer rolls|vietnamese restaurant
+indian|Indian & South Asian|Curry, biryani, dosa, Nepalese, Sri Lankan|2|spicy heavy|comfort familiar social veg|Butter chicken;Chicken biryani;Masala dosa|indian restaurant
 malay|Malaysian & Indonesian|Laksa, rendang, nasi goreng, Filipino|2|spicy|different comfort|Laksa;Beef rendang;Nasi goreng|malaysian restaurant`,
 "European": `
 italian|Italian|Pizza, pasta, risotto|2|heavy|comfort familiar treat social quick|Margherita pizza;Cacio e pepe;Tiramisu|italian restaurant
 british|British|Fish & chips, pub grub, Sunday roast, pies|2|heavy fried|comfort familiar quick|Fish & chips;Steak & ale pie;Sunday roast|british pub food
-greek|Greek|Souvlaki, gyros, halloumi, mezze|2||fresh social familiar|Chicken souvlaki;Halloumi fries;Greek salad|greek restaurant
-spanish|Spanish & Portuguese|Tapas, paella, peri-peri chicken|2||social treat familiar|Patatas bravas;Seafood paella;Peri-peri chicken|tapas restaurant
+greek|Greek|Souvlaki, gyros, halloumi, mezze|2||fresh social familiar veg protein|Chicken souvlaki;Halloumi fries;Greek salad|greek restaurant
+spanish|Spanish & Portuguese|Tapas, paella, peri-peri chicken|2||social treat familiar protein|Patatas bravas;Seafood paella;Peri-peri chicken|tapas restaurant
 french|French|Bistro classics, crêpes|3|heavy|treat|Steak frites;French onion soup;Crêpes|french restaurant
 centraleu|German & Eastern European|Schnitzel, sausages, pierogi, fondue|2|heavy|comfort different|Schnitzel;Pierogi;Cheese fondue|german restaurant`,
 "The Americas": `
-american|American|Burgers, fried chicken, BBQ, wings, diners, Cajun|1|heavy fried|comfort familiar quick|Smash burger;Fried chicken;Pulled pork|american restaurant
+american|American|Burgers, fried chicken, BBQ, wings, diners, Cajun|1|heavy fried|comfort familiar quick protein|Smash burger;Fried chicken;Pulled pork|american restaurant
 mexican|Mexican & Tex-Mex|Tacos, burritos, fajitas, nachos|1||comfort social familiar quick|Al pastor tacos;Chicken burrito;Sizzling fajitas|mexican restaurant
-carib|Caribbean|Jerk chicken, curry goat, plantain|2|spicy|comfort different|Jerk chicken;Rice & peas;Fried plantain|caribbean restaurant
-latin|South American|Brazilian grill, Peruvian ceviche|3||treat different social|Picanha steak;Sea bass ceviche;Pão de queijo|south american restaurant`,
+carib|Caribbean|Jerk chicken, curry goat, plantain|2|spicy|comfort different protein|Jerk chicken;Rice & peas;Fried plantain|caribbean restaurant
+latin|South American|Brazilian grill, Peruvian ceviche|3||treat different social protein|Picanha steak;Sea bass ceviche;Pão de queijo|south american restaurant`,
 "Middle Eastern & African": `
-turkish|Turkish|Kebabs, charcoal grills, pide|1|heavy|familiar social quick comfort|Adana kebab;Doner wrap;Lahmacun|turkish restaurant
-mideast|Middle Eastern|Lebanese mezze, falafel, shawarma, Persian|2||fresh social treat|Hummus & flatbread;Chicken shawarma;Falafel|middle eastern restaurant
-african|African|Moroccan tagine, Ethiopian, West African|2|spicy|different comfort social|Lamb tagine;Doro wat on injera;Jollof rice|african restaurant`,
+turkish|Turkish|Kebabs, charcoal grills, pide|1|heavy|familiar social quick comfort protein|Adana kebab;Doner wrap;Lahmacun|turkish restaurant
+mideast|Middle Eastern|Lebanese mezze, falafel, shawarma, Persian|2||fresh social treat veg|Hummus & flatbread;Chicken shawarma;Falafel|middle eastern restaurant
+african|African|Moroccan tagine, Ethiopian, West African|2|spicy|different comfort social veg|Lamb tagine;Doro wat on injera;Jollof rice|african restaurant`,
 };
 const CUISINES = Object.entries(GROUPS).flatMap(([group, block]) =>
   block.trim().split("\n").map(line => {
@@ -299,9 +302,42 @@ const optFor = (qid, oid) => MOODS.find(m => m.id === qid)?.opts.find(o => o.id 
 // Picks from different questions (and several feelings) all add up, so a cuisine that fits more of her answers ranks higher.
 const pickedOpts = () => Object.entries(S.mood).flatMap(([q, ids]) => ids.map(o => optFor(q, o))).filter(Boolean);
 // Mood answers add up; anything she's had in the last couple of days (from the diary) counts against it
-const moodScore = c => pickedOpts().reduce((s, o) => s + o.score(c), 0) + diaryScore(c);
-const moodReasons = c => pickedOpts().filter(o => o.score(c) > 0).map(o => o.tag);
-const moodSet = () => pickedOpts().some(o => !o.neutral);
+const moodScore = c => pickedOpts().reduce((s, o) => s + o.score(c), 0) + goalScore(c) + diaryScore(c);
+// Health goals: picked once and remembered on this phone. Like mood answers they only reorder; nothing is removed.
+const GOALS_KEY = "nope-menu-goals";
+const GOALS = [
+  {id:"lighter",  label:"Eat lighter",          sub:"Fresh cuisines move up, heavy ones move down.",                 tag:"lighter",
+   score:c => has(c,"fresh") ? 2 : isHeavy(c) ? -2 : 0},
+  {id:"lessfried",label:"Less fried food",      sub:"Fried and greasy cuisines move down.",                          tag:"less fried",
+   score:c => c.tags.includes("fried") ? -3 : 0},
+  {id:"veg",      label:"More veg",             sub:"Cuisines with lots of vegetable dishes move up.",               tag:"more veg",
+   score:c => has(c,"veg") ? 2 : 0},
+  {id:"protein",  label:"More protein",         sub:"Grills, kebabs, fish and chicken-heavy cuisines move up.",      tag:"protein",
+   score:c => has(c,"protein") ? 2 : 0},
+  {id:"balance",  label:"Balance the week",     sub:"After two or more heavy meals in the last three days, lighter food moves up. Uses the meal diary.", tag:"balancing the week",
+   score:c => heavyLately() < 2 ? 0 : isHeavy(c) ? -2 : has(c,"fresh") ? 2 : 0},
+];
+function loadGoals(){
+  try { const g = JSON.parse(localStorage.getItem(GOALS_KEY) || "[]"); return new Set(Array.isArray(g) ? g.filter(id => GOALS.some(x => x.id === id)) : []); }
+  catch { return new Set(); }
+}
+const MY_GOALS = loadGoals();
+function saveGoals(){ try { localStorage.setItem(GOALS_KEY, JSON.stringify([...MY_GOALS])); } catch {} }
+const activeGoals = () => GOALS.filter(g => MY_GOALS.has(g.id));
+const goalScore = c => activeGoals().reduce((s, g) => s + g.score(c), 0);
+// Heavy cuisines logged in the three days before the night being picked for, plus that day's breakfast and lunch
+function heavyLately(){
+  const T = targetDate(); let n = 0;
+  for (let d = -3; d <= 0; d++) for (const m of MEALS){
+    if (d === 0 && m.id === "dinner") continue;
+    const c = CUISINES.find(x => x.id === getMeal(addDays(T, d), m.id)?.id);
+    if (c && isHeavy(c)) n++;
+  }
+  return n;
+}
+const moodReasons = c => [...pickedOpts().filter(o => o.score(c) > 0), ...activeGoals().filter(g => g.score(c) > 0)].map(o => o.tag);
+// "Set" = something that actually reorders: a non-neutral mood answer or any health goal
+const moodSet = () => pickedOpts().some(o => !o.neutral) || MY_GOALS.size > 0;
 const anyMoodPicked = () => pickedOpts().length > 0;
 // "Good match" = at least one clear hit, and within 2 points of the best-scoring cuisine
 const isGood = c => {
@@ -401,7 +437,7 @@ function renderSteps(){
   const labels = {mood:"Mood", vetoes:"Dealbreakers", cross:"Cross out", showdown:"This or that"};
   const cur = S.step === "winner" || S.step === "empty" ? 4 : order.indexOf(S.step);
   // Finished steps (except this or that) are buttons, so she can jump back to them
-  document.getElementById("steps").innerHTML = ["intro","diary","log"].includes(S.step) ? "" :
+  document.getElementById("steps").innerHTML = ["intro","diary","log","goals"].includes(S.step) ? "" :
     order.map((k,i) => i < cur && k !== "showdown"
       ? `<button class="done" data-step="${k}">${labels[k]}</button>`
       : `<span class="${i===cur?"on":i<cur?"done":""}" ${i===cur?'aria-current="step"':""}>${labels[k]}</span>`).join("");
@@ -412,6 +448,11 @@ function tally(){
   return `<div class="tally"><span>Still on the menu</span><b>${n}<span style="font-size:.9rem;color:var(--muted)"> / ${CUISINES.length}</span></b></div>`;
 }
 
+// Cuisines a goal pushes up, best first
+const goalFavours = g => CUISINES.filter(c => g.score(c) > 0).sort((a,b) => g.score(b) - g.score(a));
+const goalsLine = () => MY_GOALS.size
+  ? `<p class="goalsline"><span><b>Health goals:</b> ${activeGoals().map(g => g.label).join(", ")}</span><button class="mini back" id="open-goals">Edit</button></p>`
+  : `<p class="goalsline"><span>Got a health goal? It can nudge the order too.</span><button class="mini back" id="open-goals">Set goals</button></p>`;
 const views = {
   intro(){
     return `<section class="hero">
@@ -419,7 +460,7 @@ const views = {
       <h1>Don't say what you <span class="x">want</span>.<br>Say what you don't.</h1>
       <p class="lede">Most people can't name what they fancy, but they know straight away what they don't. Cross things off until dinner picks itself.</p>
       <ol class="how">
-        <li><div><b>Mood</b><span>How hungry, and what kind of food. Sets the order.</span></div></li>
+        <li><div><b>Mood</b><span>How hungry, and what kind of food. Sets the order, along with any health goals.</span></div></li>
         <li><div><b>Dealbreakers</b><span>Nothing spicy, heavy or greasy? Removes them.</span></div></li>
         <li><div><b>Cross out</b><span>Tap every cuisine that's a no.</span></div></li>
         <li><div><b>This or that</b><span>Every one left, two at a time, until one wins.</span></div></li>
@@ -438,6 +479,7 @@ const views = {
     return `<section class="stack">
       <h2>What's she in the mood for?</h2>
       <p class="lede">These don't remove anything. They move the cuisines that fit her answers to the top of the list and mark them with a green dot. Skip any question she doesn't care about.</p>
+      ${goalsLine()}
       <div>${MOODS.map(q).join("")}</div>
       <p class="warn" aria-live="polite">${answered ? `<b>Top matches so far:</b> ${top.filter(isGood).map(c => c.name).join(", ") || "no clear favourites yet"}` : anyMoodPicked() ? "A proper meal fits everything, so nothing moves up yet." : "Pick an answer to see her top matches here."}</p>
       <div class="row"><button class="btn ghost" data-go="intro">Back</button><button class="btn ghost" data-go="cross">Skip to cross out</button><button class="btn" data-go="vetoes">${anyMoodPicked() ? "Next: dealbreakers" : "Skip to dealbreakers"}</button></div>
@@ -491,7 +533,7 @@ const views = {
     const cta = n === 0 ? "Nothing left. Bring some back" : n === 1 ? "That's the one" : `This or that with all ${n}`;
     return `<section class="stack">
       <h2>Cross out any cuisines that are a no.</h2>
-      <p class="hint">Tap a cuisine to cross it out, or nope a whole region at once. Each one lists what it covers.${moodSet() ? " Green dots are good matches for her mood." : ""}${CUISINES.some(c => recentMeals(c).length) ? " Yellow tags are what she's had recently, from the meal diary." : ""}</p>
+      <p class="hint">Tap a cuisine to cross it out, or nope a whole region at once. Each one lists what it covers.${moodSet() ? ` Green dots are good matches for her mood${MY_GOALS.size ? " and goals" : ""}.` : ""}${MY_GOALS.has("balance") && heavyLately() >= 2 ? ` She's had ${heavyLately()} heavy meals in the last few days, so lighter food is higher up.` : ""}${CUISINES.some(c => recentMeals(c).length) ? " Yellow tags are what she's had recently, from the meal diary." : ""}</p>
       ${tally()}
       <div class="secs">${sections}</div>
       ${n > 1 ? `<p class="warn">This or that goes through every cuisine left: ${n} options, ${n-1} quick picks.${n > 10 ? " Cross out a few more to make it quicker." : ""}</p>` : ""}
@@ -568,10 +610,20 @@ const views = {
     return `<section class="stack">
       <h2>Meal diary</h2>
       <p class="lede">Log what she's had, or plan ahead. Anything from the last couple of days moves down the list when you pick dinner, so you don't end up with the same thing twice.</p>
+      ${goalsLine()}
       <div class="weeknav"><button class="mini back" data-week="-1" aria-label="Previous week">‹ Prev</button><div><b>${title}</b><div class="hint">${short(days[0])} – ${short(days[6])}</div></div><button class="mini back" data-week="1" aria-label="Next week">Next ›</button></div>
       <div class="days">${days.map(row).join("")}</div>
       <p class="hint">Saved on this phone only. Clearing the browser's data deletes it.</p>
       <div class="row"><button class="btn ghost" id="diary-back">Back</button><button class="btn" id="pick-tonight">Pick tonight's dinner</button></div>
+    </section>`;
+  },
+  goals(){
+    return `<section class="stack">
+      <h2>Health goals</h2>
+      <p class="lede">Pick any that matter to her. They're remembered on this phone and gently change the order every time: matching cuisines move up and get a green dot. Nothing is ever removed, and there are no calorie counts.</p>
+      <div class="seg vetolist">${GOALS.map(g => `<button class="opt" id="goal-${g.id}" data-goal="${g.id}" aria-pressed="${MY_GOALS.has(g.id)}"><b>${g.label}</b><span>${g.sub}</span>${g.id === "balance" ? "" : goalFavours(g).length ? `<em>Favours: ${listSome(goalFavours(g), 4)}</em>` : `<em>Moves down: ${listSome(CUISINES.filter(c => g.score(c) < 0), 4)}</em>`}</button>`).join("")}</div>
+      <p class="hint">This works at the cuisine level, so it's a rough guide. What she orders matters more than where from.</p>
+      <div class="row"><button class="btn" id="goals-done">Done</button></div>
     </section>`;
   },
   log(){
@@ -610,7 +662,7 @@ function go(step, push = true){
 function render(){
   renderSteps();
   // While planning a future night, every picking screen says which night it's for
-  const banner = S.planDate && !["diary","log"].includes(S.step)
+  const banner = S.planDate && !["diary","log","goals"].includes(S.step)
     ? `<div class="plan"><span>Picking dinner for ${niceDate(S.planDate)}</span><button id="plan-clear">Make it tonight</button></div>` : "";
   $view.innerHTML = banner + views[S.step]();
   save();
@@ -625,7 +677,7 @@ function safeStep(step){
 }
 window.addEventListener("popstate", e => { busy = false; go(safeStep(e.state?.step || "intro"), false); });
 document.getElementById("diary-btn").addEventListener("click", () => {
-  if (S.step !== "diary" && S.step !== "log") S.prevStep = S.step;
+  if (!["diary","log","goals"].includes(S.step)) S.prevStep = S.step;
   go("diary");
 });
 // "Something else": typed note for a meal
@@ -642,7 +694,7 @@ function save(){
   try { sessionStorage.setItem(SAVE_KEY, JSON.stringify({
     step:S.step, mood:S.mood, closed:[...S.closed], vetoes:[...S.vetoes], restored:[...S.restored], crossed:[...S.crossed],
     contenders:S.contenders.map(c => c.id), total:S.total, out:S.out, winner:S.winner?.id || null, runnerUp:!!S.runnerUp,
-    planDate:S.planDate, weekOffset:S.weekOffset, logSlot:S.logSlot, prevStep:S.prevStep,
+    planDate:S.planDate, weekOffset:S.weekOffset, logSlot:S.logSlot, prevStep:S.prevStep, goalsFrom:S.goalsFrom,
   })); } catch {}
 }
 function restore(){
@@ -656,7 +708,8 @@ function restore(){
       planDate: /^\d{4}-\d\d-\d\d$/.test(d.planDate) && d.planDate >= todayIso() ? d.planDate : null,
       weekOffset: Number.isInteger(d.weekOffset) ? d.weekOffset : 0,
       logSlot: Array.isArray(d.logSlot) && /^\d{4}-\d\d-\d\d$/.test(d.logSlot[0]) && MEALS.some(m => m.id === d.logSlot[1]) ? d.logSlot : null,
-      prevStep: typeof d.prevStep === "string" ? d.prevStep : null });
+      prevStep: typeof d.prevStep === "string" ? d.prevStep : null,
+      goalsFrom: typeof d.goalsFrom === "string" ? d.goalsFrom : null });
     pickedOpts();   // throws on a malformed saved mood, which falls through to a fresh start
     S.step = safeStep(S.step);
   } catch { Object.assign(S, {step:"intro", mood:{}}); }
@@ -813,6 +866,16 @@ $view.addEventListener("click", e => {
   if (t.id === "pick-tonight") return startPlanning(todayIso());
   if (t.id === "diary-back") return go(safeStep(S.prevStep || "intro"));
   if (t.id === "plan-clear"){ S.planDate = null; return render(); }
+  // Health goals
+  if (t.id === "open-goals"){ S.goalsFrom = S.step; return go("goals"); }
+  if (t.id === "goals-done") return go(safeStep(S.goalsFrom || "intro"));
+  if (t.dataset.goal){
+    const g = t.dataset.goal;
+    MY_GOALS.has(g) ? MY_GOALS.delete(g) : MY_GOALS.add(g); saveGoals();
+    const y = window.scrollY; render(); window.scrollTo(0,y);
+    document.getElementById(t.id)?.focus({preventScroll:true});
+    return;
+  }
 });
 
 restore();

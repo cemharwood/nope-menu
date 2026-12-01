@@ -19,6 +19,10 @@ Tap **Meal diary** for a week view with breakfast, lunch and dinner for each day
 
 Anything logged within two days of the night you're picking for moves down the order and gets a yellow tag ("last night", "lunch today"). Nothing is removed. The diary is stored on the phone only (no account), so clearing the browser's data deletes it.
 
+## Health goals
+
+Set from the mood screen or the meal diary, and remembered on the phone: **Eat lighter**, **Less fried food**, **More veg**, **More protein** and **Balance the week** (after two or more heavy meals in three days, lighter food moves up). Goals only change the order and add green dots, like mood answers. Nothing is removed, and there are no calorie counts.
+
 ## Running it
 
 It's a single page with no build step (plus icons, `manifest.json` and `og.png` for the link preview). Open `index.html` in a browser, or host it anywhere that serves static files (GitHub Pages works).
@@ -32,4 +36,4 @@ id|Name|what it covers|price 1-3|dealbreaker tags|mood tags|three dishes|map sea
 ```
 
 - Dealbreaker tags: `heavy spicy fried`
-- Mood tags: `comfort fresh quick` (and `treat familiar different social`, unused for now)
+- Mood tags: `comfort fresh quick`, plus `veg protein` for health goals (and `treat familiar different social`, unused for now)

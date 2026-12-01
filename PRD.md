@@ -98,7 +98,21 @@ A cuisine ruled out by a dealbreaker can still be brought back by tapping it on 
 - **Recommendations:** a cuisine logged on the same day or a day either side drops 3 points. Two days away drops 1. It's tagged on the cross-out and this-or-that cards, but nothing is removed.
 - **Storage:** on the phone only (`localStorage`), with no account. Picks from before the diary are moved into it as dinners.
 
-### 5.7 Edge cases
+### 5.7 Health goals
+
+A setting picked once and remembered on the phone. It's reached from the mood screen and the meal diary. Goals add to the same score as mood answers, so they only reorder and add green dots. They never remove anything.
+
+| Goal | Effect |
+|---|---|
+| Eat lighter | Fresh +2, heavy −2 |
+| Less fried food | Fried −3 |
+| More veg | Veg-friendly cuisines +2 |
+| More protein | Protein-rich cuisines +2 |
+| Balance the week | After 2+ heavy meals in the last 3 days (from the diary): heavy −2, fresh +2 |
+
+There are deliberately no calorie or nutrient counts and no "good/bad" food labels. Goals work at cuisine level, so they're a rough guide.
+
+### 5.8 Edge cases
 
 - **Everything ruled out:** an empty-state screen with ways to put things back.
 - **One option left:** goes straight to the winner.
