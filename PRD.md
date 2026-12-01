@@ -24,7 +24,7 @@ Nope Menu is a quick, phone-friendly web app that turns this around. It doesn't 
 
 - Picking a specific restaurant, or booking or ordering (it links out to Google Maps).
 - Individual dishes. The menu stays at cuisine level.
-- Accounts, syncing between devices, or anything social.
+- Accounts, syncing between devices, or anything social (the meal diary is stored on the phone only).
 - Dietary or allergy filtering (vegetarian, gluten-free, etc.).
 
 ## 4. Users
@@ -89,7 +89,16 @@ A cuisine ruled out by a dealbreaker can still be brought back by tapping it on 
 - "Back to the list" returns to cross out, where only what *she* crossed out is crossed. "Start over" resets everything.
 - The pick is saved to local history, so next time the cross-out screen can show "picked 3 days ago".
 
-### 5.6 Edge cases
+### 5.6 Meal diary
+
+- A week view (Mon–Sun, with previous and next weeks) with breakfast, lunch and dinner slots for each day.
+- A slot can be any of the 20 cuisines, "Home-cooked", "Skipped", or a short typed note.
+- Every winner is saved as that night's dinner. "Actually, nope" swaps it for the new pick.
+- **Planning ahead:** tapping today's or a future dinner offers "Help her pick". A banner then shows which night the pick is for.
+- **Recommendations:** a cuisine logged on the same day or a day either side drops 3 points. Two days away drops 1. It's tagged on the cross-out and this-or-that cards, but nothing is removed.
+- **Storage:** on the phone only (`localStorage`), with no account. Picks from before the diary are moved into it as dinners.
+
+### 5.7 Edge cases
 
 - **Everything ruled out:** an empty-state screen with ways to put things back.
 - **One option left:** goes straight to the winner.

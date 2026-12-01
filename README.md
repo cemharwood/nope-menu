@@ -13,6 +13,12 @@ The result shows a few dishes to try and a link to find that cuisine nearby on G
 
 The phone's back gesture steps back through the app, and progress survives a refresh. Each cuisine shows a rough price (£ to £££).
 
+## Meal diary
+
+Tap **Meal diary** for a week view with breakfast, lunch and dinner for each day. Log a cuisine, "home-cooked", "skipped" or a short note. Each dinner pick is saved automatically, and you can tap a future dinner to plan that night.
+
+Anything logged within two days of the night you're picking for moves down the order and gets a yellow tag ("last night", "lunch today"). Nothing is removed. The diary is stored on the phone only (no account), so clearing the browser's data deletes it.
+
 ## Running it
 
 It's a single page with no build step (plus icons, `manifest.json` and `og.png` for the link preview). Open `index.html` in a browser, or host it anywhere that serves static files (GitHub Pages works).

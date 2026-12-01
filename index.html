@@ -45,7 +45,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16p
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{display:flex;flex-direction:column;gap:12px}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.steps:empty{display:none}
 .brand{font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
 .brand s{text-decoration-color:var(--nope);text-decoration-thickness:3px}
 .steps{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
@@ -142,7 +144,7 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.2rem)
 .pill.vetoed b{text-decoration:line-through}
 .price{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.04em}
 .price i{font-style:normal;opacity:.35}
-.pill small{font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.04em;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 4px}
+.pill small,.tag{font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.04em;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 4px}
 
 .hint{font-size:.85rem;color:var(--muted);margin:0}
 .warn{font-size:.88rem;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;margin:0}
@@ -157,6 +159,7 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.2rem)
   min-height:160px;transition:transform .15s, border-color .15s}
 @media (hover:hover){.pick:hover{border-color:var(--keep)}}
 .pick:active{transform:scale(.97)}
+.pick .tag{align-self:flex-start}
 .pick .name{font-family:var(--display);font-weight:800;font-size:1.7rem;line-height:1.05;letter-spacing:-.03em}
 .pick .blurb{color:var(--muted);font-size:.9rem}
 .pick .dishes{margin-top:auto;font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -184,13 +187,35 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.2rem)
 .pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 
+/* Meal diary: a week of days, each with breakfast / lunch / dinner slots */
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
+.weeknav b{font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+.days{display:flex;flex-direction:column;gap:8px}
+.day{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px;display:grid;grid-template-columns:38px minmax(0,1fr);gap:6px;align-items:center}
+.day.today{border-color:var(--ink)}
+.dname{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;color:var(--muted);line-height:1.2;text-align:center}
+.dname b{display:block;font-family:var(--display);font-size:1.35rem;color:var(--ink);letter-spacing:-.02em}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.slot{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 7px;text-align:left;min-width:0;display:flex;flex-direction:column;gap:1px}
+.slot span{font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.slot b{font-size:.78rem;font-weight:700;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word}
+.slot.empty{border-style:dashed}
+.slot.empty b{color:var(--muted);font-weight:500}
+.pill.chosen{border-color:var(--keep);box-shadow:inset 0 0 0 1.5px var(--keep)}
+.pill.chosen b{color:var(--keep)}
+.logpills{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.other{display:flex;gap:8px}
+.other input{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.plan{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:8px 8px 8px 14px;font-weight:700;font-size:.9rem;margin-bottom:16px}
+.plan button{background:transparent;border:1.5px solid currentColor;border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:700;color:inherit;flex:none}
+
 footer{font-size:.78rem;color:var(--muted);text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
 <div class="app">
   <header>
-    <div class="brand"><s>Nope</s> Menu</div>
+    <div class="toprow"><div class="brand"><s>Nope</s> Menu</div><button class="mini back" id="diary-btn">Meal diary</button></div>
     <nav class="steps" id="steps" aria-label="Progress"></nav>
   </header>
   <main id="view"></main>
@@ -273,7 +298,8 @@ const optFor = (qid, oid) => MOODS.find(m => m.id === qid)?.opts.find(o => o.id 
 // S.mood holds an array of picked option ids per question; single-choice questions hold at most one.
 // Picks from different questions (and several feelings) all add up, so a cuisine that fits more of her answers ranks higher.
 const pickedOpts = () => Object.entries(S.mood).flatMap(([q, ids]) => ids.map(o => optFor(q, o))).filter(Boolean);
-const moodScore = c => pickedOpts().reduce((s, o) => s + o.score(c), 0);
+// Mood answers add up; anything she's had in the last couple of days (from the diary) counts against it
+const moodScore = c => pickedOpts().reduce((s, o) => s + o.score(c), 0) + diaryScore(c);
 const moodReasons = c => pickedOpts().filter(o => o.score(c) > 0).map(o => o.tag);
 const moodSet = () => pickedOpts().some(o => !o.neutral);
 const anyMoodPicked = () => pickedOpts().length > 0;
@@ -288,34 +314,73 @@ const byMood = list => shuffle(list).sort((a,b) => moodScore(b) - moodScore(a));
 
 // restored: cuisines she brought back after a dealbreaker removed them
 // out: knocked out during this or that (can be put back); undo: snapshots before each pick
-const S = { step:"intro", mood:{}, closed:new Set(), vetoes:new Set(), restored:new Set(), crossed:new Set(), contenders:[], total:0, out:[], undo:[], winner:null };
+const S = { step:"intro", mood:{}, closed:new Set(), vetoes:new Set(), restored:new Set(), crossed:new Set(), contenders:[], total:0, out:[], undo:[], winner:null,
+  planDate:null, weekOffset:0, logSlot:null, prevStep:null };
 
-// Past picks are kept in this browser only, so her phone remembers what she had without an account.
-const HISTORY_KEY = "nope-menu-history";
+// ---- Meal diary: one entry per day per meal, kept on this phone only (localStorage), no account needed.
+// An entry is {id} where id is a cuisine id, "home", "skip", or "other" (with a short note).
 const DAY = 86400000;
-function loadHistory(){
-  try { const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); return Array.isArray(h) ? h : []; }
-  catch { return []; }
+const DIARY_KEY = "nope-menu-diary";
+const MEALS = [{id:"breakfast", label:"Breakfast"}, {id:"lunch", label:"Lunch"}, {id:"dinner", label:"Dinner"}];
+const EXTRA = {home:"Home-cooked", skip:"Skipped", other:"Something else"};
+function loadDiary(){
+  try { const d = JSON.parse(localStorage.getItem(DIARY_KEY) || "{}"); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; }
+  catch { return {}; }
 }
-function saveHistory(h){ try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(-30))); } catch {} }
-function addToHistory(id){ saveHistory([...loadHistory(), {id, ts:Date.now()}]); }
-function dropLastFromHistory(id){
-  const h = loadHistory();
-  for (let i = h.length - 1; i >= 0; i--) if (h[i].id === id){ h.splice(i,1); break; }
-  saveHistory(h);
+const DIARY = loadDiary();
+function saveDiary(){ try { localStorage.setItem(DIARY_KEY, JSON.stringify(DIARY)); } catch {} }
+const getMeal = (date, meal) => DIARY[date]?.[meal] || null;
+function setMeal(date, meal, entry){
+  if (entry) (DIARY[date] ||= {})[meal] = entry;
+  else if (DIARY[date]){ delete DIARY[date][meal]; if (!Object.keys(DIARY[date]).length) delete DIARY[date]; }
+  saveDiary();
 }
-// Most recent pick per cuisine from the last 14 days, newest first
-function recentHistory(){
-  const latest = {};
-  for (const e of loadHistory()) if (Date.now() - e.ts < 14*DAY && byId(e.id)) latest[e.id] = Math.max(latest[e.id] || 0, e.ts);
-  return Object.entries(latest).sort((a,b) => b[1] - a[1]).map(([id, ts]) => ({c:byId(id), ts}));
+const entryName = e => !e ? "" : e.id === "other" ? (e.note || EXTRA.other) : EXTRA[e.id] || CUISINES.find(c => c.id === e.id)?.name || "";
+const esc = v => String(v).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
+// Dates are local "YYYY-MM-DD" strings, so a day is a day wherever she is
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fromIso = v => { const [y,m,d] = v.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (v, n) => { const d = fromIso(v); d.setDate(d.getDate() + n); return iso(d); };
+const todayIso = () => iso(new Date());
+const niceDate = v => fromIso(v).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"short"});
+// The night being picked for: tonight, unless she's planning ahead from the diary
+const targetDate = () => S.planDate || todayIso();
+
+// Meals logged within two days either side of that night (not that night's own dinner), closest first
+function recentMeals(c){
+  const T = targetDate(), hits = [];
+  for (let n = -2; n <= 2; n++){
+    const d = addDays(T, n);
+    for (const m of MEALS){
+      if (n === 0 && m.id === "dinner") continue;
+      if (getMeal(d, m.id)?.id === c.id) hits.push({n, meal:m.id});
+    }
+  }
+  return hits.sort((a,b) => Math.abs(a.n) - Math.abs(b.n));
 }
-function ago(ts){
-  const d = Math.floor((Date.now() - ts) / DAY);
-  return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`;
+// Had it the same day or a day either side: drops well down. Two days away: drops a little.
+const diaryScore = c => { const h = recentMeals(c)[0]; return !h ? 0 : Math.abs(h.n) <= 1 ? -3 : -1; };
+function recentLabel(h){
+  const tonight = !S.planDate;
+  if (h.n === 0) return `${h.meal} ${tonight ? "today" : "that day"}`;
+  if (h.n === -1) return tonight ? (h.meal === "dinner" ? "last night" : `${h.meal} yesterday`) : "the day before";
+  if (h.n === 1) return tonight ? "planned tomorrow" : "the day after";
+  return h.n < 0 ? "2 days before" : "2 days after";
 }
-// Shown as a small note on cross-out cards, so she can nope things she just had
-const lastPicked = id => recentHistory().find(h => h.c.id === id);
+const recentTag = c => { const h = recentMeals(c)[0]; return h ? `<small class="tag">${recentLabel(h)}</small>` : ""; };
+
+// Older versions kept a plain list of past picks: move them into the diary as dinners, once
+try {
+  const old = JSON.parse(localStorage.getItem("nope-menu-history") || "null");
+  if (Array.isArray(old)){
+    for (const e of old){
+      const d = e && iso(new Date(e.ts));
+      if (d && CUISINES.some(c => c.id === e.id) && !getMeal(d, "dinner")) setMeal(d, "dinner", {id:e.id});
+    }
+    localStorage.removeItem("nope-menu-history");
+  }
+} catch {}
 const $view = document.getElementById("view");
 const byId = id => CUISINES.find(c => c.id === id);
 
@@ -336,7 +401,7 @@ function renderSteps(){
   const labels = {mood:"Mood", vetoes:"Dealbreakers", cross:"Cross out", showdown:"This or that"};
   const cur = S.step === "winner" || S.step === "empty" ? 4 : order.indexOf(S.step);
   // Finished steps (except this or that) are buttons, so she can jump back to them
-  document.getElementById("steps").innerHTML = S.step === "intro" ? "" :
+  document.getElementById("steps").innerHTML = ["intro","diary","log"].includes(S.step) ? "" :
     order.map((k,i) => i < cur && k !== "showdown"
       ? `<button class="done" data-step="${k}">${labels[k]}</button>`
       : `<span class="${i===cur?"on":i<cur?"done":""}" ${i===cur?'aria-current="step"':""}>${labels[k]}</span>`).join("");
@@ -394,8 +459,8 @@ const views = {
     const n = remaining().length;
     // Inside an opened section: one small tag per option, name only
     const pill = c => {
-      const r = vetoReason(c), x = S.crossed.has(c.id), g = isGood(c), h = lastPicked(c.id);
-      return `<button class="pill ${r?"vetoed":""} ${x&&!r?"crossed":""} ${g&&!r&&!x?"good":""}" id="card-${c.id}" data-cross="${c.id}" aria-pressed="${x||!!r}" ><b>${c.name}${h && !r && !x ? `<small>${ago(h.ts)}</small>` : ""}</b><span class="inc">${r ? `Ruled out: ${r} · tap to bring back` : c.blurb}</span>${r ? "" : `<span class="price" aria-label="Price ${c.price} of 3">${priceDots(c.price)}</span>`}</button>`;
+      const r = vetoReason(c), x = S.crossed.has(c.id), g = isGood(c);
+      return `<button class="pill ${r?"vetoed":""} ${x&&!r?"crossed":""} ${g&&!r&&!x?"good":""}" id="card-${c.id}" data-cross="${c.id}" aria-pressed="${x||!!r}" ><b>${c.name}${!r && !x ? recentTag(c) : ""}</b><span class="inc">${r ? `Ruled out: ${r} · tap to bring back` : c.blurb}</span>${r ? "" : `<span class="price" aria-label="Price ${c.price} of 3">${priceDots(c.price)}</span>`}</button>`;
     };
     const sections = Object.keys(GROUPS).map((g, i) => {
       const items = CUISINES.filter(c => c.group === g);
@@ -426,7 +491,7 @@ const views = {
     const cta = n === 0 ? "Nothing left. Bring some back" : n === 1 ? "That's the one" : `This or that with all ${n}`;
     return `<section class="stack">
       <h2>Cross out any cuisines that are a no.</h2>
-      <p class="hint">Tap a cuisine to cross it out, or nope a whole region at once. Each one lists what it covers.${moodSet() ? " Green dots are good matches for her mood." : ""}</p>
+      <p class="hint">Tap a cuisine to cross it out, or nope a whole region at once. Each one lists what it covers.${moodSet() ? " Green dots are good matches for her mood." : ""}${CUISINES.some(c => recentMeals(c).length) ? " Yellow tags are what she's had recently, from the meal diary." : ""}</p>
       ${tally()}
       <div class="secs">${sections}</div>
       ${n > 1 ? `<p class="warn">This or that goes through every cuisine left: ${n} options, ${n-1} quick picks.${n > 10 ? " Cross out a few more to make it quicker." : ""}</p>` : ""}
@@ -441,7 +506,7 @@ const views = {
     const done = S.total - S.contenders.length;
     const pct = S.total > 1 ? (done/(S.total-1))*100 : 100;
     const card = (c,side) => `<button class="pick" id="pick-${side}" data-pick="${side}">
-        <span class="name">${c.name}</span><span class="blurb">${c.blurb}</span><span class="price" aria-label="Price ${c.price} of 3">${priceDots(c.price)}</span>
+        <span class="name">${c.name}</span>${recentTag(c)}<span class="blurb">${c.blurb}</span><span class="price" aria-label="Price ${c.price} of 3">${priceDots(c.price)}</span>
         <span class="dishes">${c.dishes.slice(0,2).join(" · ")}</span></button>`;
     return `<section class="stack">
       <span class="eyebrow">${S.contenders.length} left · round ${done+1} of ${S.total-1}</span>
@@ -478,11 +543,54 @@ const views = {
         <a class="btn" href="${maps}" target="_blank" rel="noopener">Find ${c.name.toLowerCase()} nearby</a>
       </div>
       <p class="survivors">${nextId ? `Changed her mind? Next up is ${byId(nextId).name}.` : left ? `Changed her mind? ${left} other option${left>1?"s are":" is"} still on the menu.` : "That was the last one standing."}</p>
+      <p class="survivors">Saved to the meal diary as ${S.planDate ? `dinner on ${niceDate(S.planDate)}` : "tonight's dinner"}.</p>
       <div class="row">
         ${nextId || left ? `<button class="btn nope" id="renege">Actually, nope</button>` : ""}
         <button class="btn ghost" data-go="cross">Back to the list</button>
         <button class="btn ghost" id="restart">Start over</button>
       </div>
+    </section>`;
+  },
+  diary(){
+    const today = todayIso();
+    const mon = addDays(today, -((fromIso(today).getDay() + 6) % 7) + 7 * S.weekOffset);
+    const days = Array.from({length:7}, (_, i) => addDays(mon, i));
+    const short = v => fromIso(v).toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+    const title = {"0":"This week", "-1":"Last week", "1":"Next week"}[S.weekOffset] || `Week of ${short(mon)}`;
+    const row = d => {
+      const dt = fromIso(d);
+      return `<div class="day ${d === today ? "today" : ""}">
+        <div class="dname">${d === today ? "Today" : dt.toLocaleDateString("en-GB", {weekday:"short"})}<b>${dt.getDate()}</b></div>
+        <div class="slots">${MEALS.map(m => { const name = entryName(getMeal(d, m.id));
+          return `<button class="slot ${name ? "" : "empty"}" data-log="${d}|${m.id}" aria-label="${m.label} on ${niceDate(d)}: ${name ? esc(name) : "nothing logged"}"><span>${m.label}</span><b>${name ? esc(name) : "+ Add"}</b></button>`; }).join("")}</div>
+      </div>`;
+    };
+    return `<section class="stack">
+      <h2>Meal diary</h2>
+      <p class="lede">Log what she's had, or plan ahead. Anything from the last couple of days moves down the list when you pick dinner, so you don't end up with the same thing twice.</p>
+      <div class="weeknav"><button class="mini back" data-week="-1" aria-label="Previous week">‹ Prev</button><div><b>${title}</b><div class="hint">${short(days[0])} – ${short(days[6])}</div></div><button class="mini back" data-week="1" aria-label="Next week">Next ›</button></div>
+      <div class="days">${days.map(row).join("")}</div>
+      <p class="hint">Saved on this phone only. Clearing the browser's data deletes it.</p>
+      <div class="row"><button class="btn ghost" id="diary-back">Back</button><button class="btn" id="pick-tonight">Pick tonight's dinner</button></div>
+    </section>`;
+  },
+  log(){
+    const [d, meal] = S.logSlot;
+    const e = getMeal(d, meal);
+    const label = MEALS.find(m => m.id === meal).label;
+    const ahead = d > todayIso();
+    const canPick = meal === "dinner" && d >= todayIso();
+    const opt = (id, name) => `<button class="pill ${e?.id === id ? "chosen" : ""}" data-entry="${id}" aria-pressed="${e?.id === id}"><b>${name}</b></button>`;
+    return `<section class="stack">
+      <span class="eyebrow">${niceDate(d)} · ${label}</span>
+      <h2>${ahead ? "What's the plan?" : "What did she have?"}</h2>
+      ${canPick ? `<button class="btn" id="help-pick">Not sure? Help her pick ${d === todayIso() ? "tonight's" : "that"} dinner</button>` : ""}
+      <div class="logpills">${opt("home", EXTRA.home)}${opt("skip", EXTRA.skip)}</div>
+      ${Object.keys(GROUPS).map(g => `<span class="eyebrow">${g}</span>
+        <div class="logpills">${CUISINES.filter(c => c.group === g).map(c => opt(c.id, c.name)).join("")}</div>`).join("")}
+      <span class="eyebrow">Something else</span>
+      <form class="other" id="other-form"><input id="other-text" maxlength="40" autocomplete="off" placeholder="e.g. meal deal, leftovers" value="${e?.id === "other" ? esc(e.note || "") : ""}" aria-label="Something else"><button class="btn ghost">Save</button></form>
+      <div class="row">${e ? `<button class="btn ghost" id="clear-entry">Clear</button>` : ""}<button class="btn" data-go="diary">Done</button></div>
     </section>`;
   },
   empty(){
@@ -499,13 +607,33 @@ function go(step, push = true){
   if (push && step !== S.step) try { history.pushState({step}, ""); } catch {}
   S.step = step; render(); window.scrollTo({top:0, behavior:"smooth"});
 }
-function render(){ renderSteps(); $view.innerHTML = views[S.step](); save(); }
-window.addEventListener("popstate", e => {
-  let step = e.state?.step || "intro";
-  if (step === "showdown" && S.contenders.length < 2) step = "cross";   // that showdown already finished
-  if (step === "winner" && !S.winner) step = "cross";
-  busy = false;
-  go(step, false);
+function render(){
+  renderSteps();
+  // While planning a future night, every picking screen says which night it's for
+  const banner = S.planDate && !["diary","log"].includes(S.step)
+    ? `<div class="plan"><span>Picking dinner for ${niceDate(S.planDate)}</span><button id="plan-clear">Make it tonight</button></div>` : "";
+  $view.innerHTML = banner + views[S.step]();
+  save();
+}
+// A step that can't be shown any more (finished showdown, cleared winner, no meal chosen) falls back to a safe one
+function safeStep(step){
+  if (!views[step]) return "intro";
+  if (step === "showdown" && S.contenders.length < 2) return "cross";
+  if (step === "winner" && !S.winner) return "cross";
+  if (step === "log" && !S.logSlot) return "diary";
+  return step;
+}
+window.addEventListener("popstate", e => { busy = false; go(safeStep(e.state?.step || "intro"), false); });
+document.getElementById("diary-btn").addEventListener("click", () => {
+  if (S.step !== "diary" && S.step !== "log") S.prevStep = S.step;
+  go("diary");
+});
+// "Something else": typed note for a meal
+$view.addEventListener("submit", e => {
+  e.preventDefault();
+  const v = document.getElementById("other-text")?.value.trim();
+  if (v) setMeal(...S.logSlot, {id:"other", note:v.slice(0, 40)});
+  go("diary");
 });
 
 // Progress is kept for this tab only, so a refresh or switching apps mid-pick doesn't lose her place
@@ -514,6 +642,7 @@ function save(){
   try { sessionStorage.setItem(SAVE_KEY, JSON.stringify({
     step:S.step, mood:S.mood, closed:[...S.closed], vetoes:[...S.vetoes], restored:[...S.restored], crossed:[...S.crossed],
     contenders:S.contenders.map(c => c.id), total:S.total, out:S.out, winner:S.winner?.id || null, runnerUp:!!S.runnerUp,
+    planDate:S.planDate, weekOffset:S.weekOffset, logSlot:S.logSlot, prevStep:S.prevStep,
   })); } catch {}
 }
 function restore(){
@@ -523,10 +652,13 @@ function restore(){
     const ids = a => (Array.isArray(a) ? a : []).filter(byId);
     Object.assign(S, { mood: d.mood && typeof d.mood === "object" ? d.mood : {},
       closed:new Set(d.closed || []), vetoes:new Set(d.vetoes || []), restored:new Set(ids(d.restored)), crossed:new Set(ids(d.crossed)),
-      contenders:ids(d.contenders).map(byId), total:+d.total || 0, out:ids(d.out), winner:byId(d.winner) || null, runnerUp:!!d.runnerUp, step:d.step });
+      contenders:ids(d.contenders).map(byId), total:+d.total || 0, out:ids(d.out), winner:byId(d.winner) || null, runnerUp:!!d.runnerUp, step:d.step,
+      planDate: /^\d{4}-\d\d-\d\d$/.test(d.planDate) && d.planDate >= todayIso() ? d.planDate : null,
+      weekOffset: Number.isInteger(d.weekOffset) ? d.weekOffset : 0,
+      logSlot: Array.isArray(d.logSlot) && /^\d{4}-\d\d-\d\d$/.test(d.logSlot[0]) && MEALS.some(m => m.id === d.logSlot[1]) ? d.logSlot : null,
+      prevStep: typeof d.prevStep === "string" ? d.prevStep : null });
     pickedOpts();   // throws on a malformed saved mood, which falls through to a fresh start
-    if (S.step === "showdown" && S.contenders.length < 2) S.step = "cross";
-    if (S.step === "winner" && !S.winner) S.step = "cross";
+    S.step = safeStep(S.step);
   } catch { Object.assign(S, {step:"intro", mood:{}}); }
 }
 
@@ -538,7 +670,14 @@ function startShowdown(){
   if (pool.length === 1) return win(pool[0]);
   S.contenders = pool; S.total = pool.length; S.out = []; S.undo = []; S.runnerUp = false; go("showdown");
 }
-function win(c){ S.winner = c; addToHistory(c.id); go("winner"); }
+function resetFlow(){
+  S.mood = {}; S.closed.clear(); S.vetoes.clear(); S.restored.clear(); S.crossed.clear();
+  S.out = []; S.undo = []; S.contenders = []; S.winner = null; S.runnerUp = false; busy = false;
+}
+// Start a fresh pick for a given night (from the diary); tonight needs no banner
+function startPlanning(d){ resetFlow(); S.planDate = d === todayIso() ? null : d; go("intro"); }
+// The winner goes straight into the diary as that night's dinner
+function win(c){ S.winner = c; setMeal(targetDate(), "dinner", {id:c.id}); go("winner"); }
 function snapshot(){ S.undo.push({contenders:[...S.contenders], total:S.total, out:[...S.out]}); }
 let busy = false;
 function nextRound(){
@@ -656,14 +795,24 @@ $view.addEventListener("click", e => {
     return nextRound();
   }
   if (t.id === "renege"){
-    dropLastFromHistory(S.winner.id); S.crossed.add(S.winner.id);
+    if (getMeal(targetDate(), "dinner")?.id === S.winner.id) setMeal(targetDate(), "dinner", null);
+    S.crossed.add(S.winner.id);
     // After this or that, offer the last one knocked out (the runner-up). After a random pick, run this or that on the rest.
     let next; while ((next = S.out.pop()) && S.crossed.has(next));
     S.winner = null;
     if (next){ S.runnerUp = true; return win(byId(next)); }
     return startShowdown();
   }
-  if (t.id === "restart"){ S.mood = {}; S.closed.clear(); S.vetoes.clear(); S.restored.clear(); S.crossed.clear(); S.out=[]; S.undo=[]; S.contenders=[]; S.winner=null; S.runnerUp=false; return go("intro"); }
+  if (t.id === "restart"){ resetFlow(); S.planDate = null; return go("intro"); }
+  // Meal diary
+  if (t.dataset.week){ S.weekOffset += +t.dataset.week; return render(); }
+  if (t.dataset.log){ S.logSlot = t.dataset.log.split("|"); return go("log"); }
+  if (t.dataset.entry){ setMeal(...S.logSlot, {id:t.dataset.entry}); return go("diary"); }
+  if (t.id === "clear-entry"){ setMeal(...S.logSlot, null); return go("diary"); }
+  if (t.id === "help-pick") return startPlanning(S.logSlot[0]);
+  if (t.id === "pick-tonight") return startPlanning(todayIso());
+  if (t.id === "diary-back") return go(safeStep(S.prevStep || "intro"));
+  if (t.id === "plan-clear"){ S.planDate = null; return render(); }
 });
 
 restore();
